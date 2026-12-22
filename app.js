@@ -81,9 +81,10 @@
     if (readerSettingsBtn) readerSettingsBtn.addEventListener("click", toggleTweaksPanel);
 
     initShare();
+    JTC.initPassageBar();
     initImagePane();
     initLightbox();
-    // Search (open via header button or Ctrl/Cmd+F).
+    // Search (open via header button or /).
     if (JTC.initSearch) {
       JTC.initSearch();
       const searchBtn = document.getElementById("search-btn");
@@ -130,8 +131,9 @@
     initHashSync();
     updateProgress();
     updateActive();
-    let initialId = null;
-    try { initialId = incomingHash ? decodeURIComponent(incomingHash.slice(1)) : JTC.getSavedPassage(); } catch {}
+    const resumedId = incomingHash ? null : JTC.getSavedPassage();
+    let initialId = resumedId;
+    try { if (incomingHash) initialId = decodeURIComponent(incomingHash.slice(1)); } catch {}
     const interrupt = () => { JTC.layoutPassage = null; };
     const interruptKey = e => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) interrupt(); };
     window.addEventListener('wheel', interrupt, { passive: true });
@@ -148,6 +150,7 @@
         JTC.layoutPassage = null;
         JTC.readerReady = true;
         renderProgress(); updateProgress(); updateActive();
+        if (resumedId) JTC.showResumeNotice(resumedId);
         window.removeEventListener('wheel', interrupt);
         window.removeEventListener('touchmove', interrupt);
         window.removeEventListener('pointerdown', interrupt);
@@ -170,8 +173,8 @@
 
   // Centralized keyboard shortcuts. Each fires the click on the corresponding
   // header button so the existing handlers (state, focus mgmt) run
-  // exactly as if the user had clicked. Ctrl/Cmd+F is handled separately in
-  // search.js — it's an older binding that fires even from inside inputs.
+  // exactly as if the user had clicked. Ctrl/Cmd+F is left to the
+  // browser.
   //
   // Shortcut table (matches the tooltip strings in data/strings.*.js):
   //   /        Open search

@@ -40,8 +40,23 @@ async function atPassage(page, id) {
   assert.equal(state.hash, '#' + id);
   assert.ok(Math.abs(state.top - state.offset) < 3, JSON.stringify(state));
 }
+// A phone: touch input, no hover, clipboard writes captured in window.copied.
+async function phone(url, { share = false, reader = true } = {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(share => {
+    window.copied = []; window.shared = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied.push(text); } } });
+    Object.defineProperty(navigator, 'share', { value: share ? async data => { window.shared.push(data); } : undefined });
+  }, share);
+  if (reader) await ready(page, url); else await page.goto(base + url);
+  return page;
+}
 async function close(page) { await page.context().close(); }
-async function test(name, run) { await run(); console.log('PASS ' + name); }
+// JTC_TEST=<regex> runs only the matching tests.
+const only = new RegExp(process.env.JTC_TEST || '');
+async function test(name, run) { if (!only.test(name)) return; await run(); console.log('PASS ' + name); }
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -132,11 +147,18 @@ async function test(name, run) { await run(); console.log('PASS ' + name); }
     assert.equal(await page.evaluate(() => document.activeElement.id), 'search-input');
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'search-btn');
-    await page.locator('#share-btn').click();
+    // Phones reach page-level Share through Settings.
+    await page.locator('#tweaks-btn').click();
+    await page.locator('#tools-share-btn').click();
     assert.equal(await page.evaluate(() => document.getElementById('share-pop').contains(document.activeElement)), true);
     assert.equal(await page.locator('#share-pop').getAttribute('role'), 'region');
     await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'tweaks-btn');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator('#share-btn').click();
+    await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'share-btn');
+    await page.setViewportSize({ width: 390, height: 900 });
     await page.locator('#tweaks-btn').click();
     await page.evaluate(() => JTC.openSearch());
     assert.equal(await page.locator('#tweaks').evaluate(el => el.classList.contains('is-open')), false);
@@ -243,6 +265,184 @@ async function test(name, run) { await run(); console.log('PASS ' + name); }
     assert.equal(await page.evaluate(() => JTC.getTweaks().fontSize), 20);
     await page.evaluate(() => JTC.resetTweaks());
     assert.equal(await page.evaluate(() => JTC.getTweaks().fontSize), 17);
+    await close(page);
+  });
+  await test('header: site name shown, nothing clipped, one tap switches language', async () => {
+    for (const locale of ['en', 'es']) {
+      const page = await fresh(1440);
+      await ready(page, `/${locale}/`);
+      for (const [width, name] of [[1440, 'justtheconstitution.org'], [1101, 'justtheconstitution.org'], [768, 'justtheconstitution.org'], [721, 'justtheconstitution.org'], [720, 'justtheconstitution'], [390, 'justtheconstitution'], [351, 'justtheconstitution'], [350, ''], [320, '']]) {
+        await page.setViewportSize({ width, height: 900 });
+        const state = await page.evaluate(() => {
+          const row = document.querySelector('.site-header__row').getBoundingClientRect();
+          const items = [...document.querySelectorAll('.site-header button, .site-header .wordmark')].filter(n => n.getClientRects().length)
+            .map(n => { const r = n.getBoundingClientRect(); return { id: n.id || 'wordmark', left: r.left, right: r.right }; }).sort((a, b) => a.left - b.left);
+          return {
+            name: document.querySelector('.wordmark__text').getClientRects().length ? document.querySelector('.wordmark__text').innerText.trim() : '',
+            fits: items.every(i => i.left >= 0 && i.right <= row.right) && items.every((i, n) => !n || i.left >= items[n - 1].right),
+            overflow: document.documentElement.scrollWidth > innerWidth, items,
+          };
+        });
+        assert.equal(state.name, name, `${locale} ${width}`);
+        assert.ok(state.fits && !state.overflow, `${locale} ${width} ${JSON.stringify(state)}`);
+      }
+      await close(page);
+    }
+    for (const suffix of ['', 'info/']) {
+      const page = await phone('/en/' + suffix, { reader: !suffix });
+      const button = page.getByRole('button', { name: 'Español', exact: true });
+      assert.equal(await button.locator('[lang="es"]').count(), 1);
+      await button.tap();
+      await page.waitForURL('**/es/' + suffix);
+      assert.ok(await page.getByRole('button', { name: 'English', exact: true }).isVisible());
+      await close(page);
+    }
+  });
+  await test('leaving without reading: the page opens at the title, with no notice', async () => {
+    const page = await fresh(390);
+    await ready(page, '/en/');
+    await page.goto('about:blank');
+    await ready(page, '/en/');
+    assert.deepEqual(await page.evaluate(() => [scrollY, location.hash, document.querySelectorAll('.resume-bar').length, localStorage.getItem('jtc:readingPosition')]), [0, '', 0, null]);
+    await close(page);
+  });
+  await test('resume notice: named passage, start from the top, one-screen dismissal, never on a link', async () => {
+    for (const [locale, notice, top] of [['en', 'Resumed at Article I, Section 8, ¶ 3', 'Start from the top'], ['es', 'Continúa en Artículo I, Sección 8, ¶ 3', 'Empezar desde el principio']]) {
+      const page = await fresh(390);
+      await ready(page, `/${locale}/#a1-s8-c3`);
+      assert.equal(await page.locator('.resume-bar').count(), 0);
+      await page.goto('about:blank');
+      await ready(page, `/${locale}/`);
+      await atPassage(page, 'a1-s8-c3');
+      assert.equal(await page.locator('.resume-bar__text').textContent(), notice);
+      await page.mouse.wheel(0, 300);
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator('.resume-bar').count(), 1);
+      await page.mouse.wheel(0, 900);
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator('.resume-bar').count(), 0);
+      await page.goto('about:blank');
+      await ready(page, `/${locale}/`);
+      await page.getByRole('button', { name: top }).click();
+      await page.waitForTimeout(500);
+      assert.deepEqual(await page.evaluate(() => [scrollY, location.hash, localStorage.getItem('jtc:readingPosition'), document.querySelectorAll('.resume-bar').length]), [0, '', null, 0]);
+      await close(page);
+    }
+  });
+  await test('passage bar: tap selects, each action gives the right text, citation and link', async () => {
+    for (const [locale, id, cite] of [['en', 'a1-s8-c3', 'U.S. Const. art. I, § 8, cl. 3'], ['es', 'am-14-s2', null]]) {
+      const page = await phone(`/${locale}/#${id}`);
+      const passage = page.locator('#' + id);
+      const text = await page.evaluate(id => JTC.passageOf(document.getElementById(id)).getText(), id);
+      const link = `https://justtheconstitution.org/${locale}/#${id}`;
+      await passage.tap({ position: { x: 20, y: 10 } });
+      const shown = await page.locator('.passage-bar__cite').textContent();
+      if (cite) assert.equal(shown, cite); else assert.ok(shown.includes('XIV'), shown);
+      const names = locale === 'en' ? ['Copy text', 'Copy citation', 'Copy link', 'Share', 'Close'] : ['Copiar texto', 'Copiar cita', 'Copiar enlace', 'Compartir', 'Cerrar'];
+      const bar = page.getByRole('region', { name: locale === 'en' ? 'Selected passage' : 'Pasaje seleccionado' });
+      for (const name of names) {
+        const box = await bar.getByRole('button', { name, exact: true }).boundingBox();
+        assert.ok(box.width >= 44 && box.height >= 44, name + JSON.stringify(box));
+      }
+      const tap = name => bar.getByRole('button', { name, exact: true }).tap();
+      const last = () => page.evaluate(() => window.copied.at(-1));
+      await tap(names[0]); assert.equal(await last(), text);
+      await tap(names[1]); // Plain in Settings falls back to Bluebook.
+      assert.ok((await last()).startsWith(`"${text}" ${shown}`), await last());
+      await page.evaluate(() => JTC.setTweak('copyMode', 'mla'));
+      await tap(names[1]); assert.match(await last(), locale === 'en' ? /\(US Const\. art\. 1, sec\. 8, cl\. 3\)\.$/ : /\(.*14.*\)\.$/);
+      await tap(names[2]); assert.equal(await last(), link);
+      await tap(names[3]); // No native sheet here: the popover opens and the bar closes.
+      assert.equal(await page.locator('#share-pop').isVisible(), true);
+      assert.equal(await page.locator('.passage-bar').isVisible(), false);
+      const rows = await page.locator('.share-row').evaluateAll(nodes => nodes.map(n => n.dataset.action));
+      assert.deepEqual(rows, ['copy', 'email', 'x', 'reddit', 'native']);
+      await page.locator('.share-row[data-action="copy"]').tap();
+      assert.equal(await last(), link);
+      await close(page);
+    }
+    const page = await phone('/en/#a1-s8-c3', { share: true });
+    await page.locator('#a1-s8-c3').tap({ position: { x: 20, y: 10 } });
+    await page.locator('.passage-bar').getByRole('button', { name: 'Share' }).tap();
+    const shared = await page.evaluate(() => window.shared[0]);
+    assert.equal(shared.url, 'https://justtheconstitution.org/en/#a1-s8-c3');
+    assert.ok(shared.text.includes('regulate Commerce') && shared.text.includes('art. I, § 8, cl. 3'), shared.text);
+    await close(page);
+  });
+  await test('passage bar: ways to close it, taps it ignores, and the last line stays clear', async () => {
+    const page = await phone('/en/#a1-s8-c3');
+    const bar = page.locator('.passage-bar');
+    const passage = page.locator('#a1-s8-c3');
+    const tap = () => passage.tap({ position: { x: 20, y: 10 } });
+    await tap(); await tap();
+    assert.equal(await bar.isVisible(), false);
+    await tap(); await page.keyboard.press('Escape');
+    assert.equal(await bar.isVisible(), false);
+    await tap(); await bar.getByRole('button', { name: 'Close' }).tap();
+    assert.equal(await bar.isVisible(), false);
+    assert.equal(await page.locator('.is-selected').count(), 0);
+    for (const button of ['#search-btn', '#menu-btn', '#tweaks-btn']) {
+      await tap();
+      assert.equal(await bar.isVisible(), true, button);
+      await page.locator(button).tap();
+      assert.equal(await bar.isVisible(), false, button);
+      await page.keyboard.press('Escape');
+    }
+    // Selecting text is not a tap on the passage.
+    await page.evaluate(() => {
+      const p = document.getElementById('a1-s8-c3');
+      getSelection().selectAllChildren(p);
+      p.click();
+    });
+    assert.equal(await bar.isVisible(), false);
+    await page.evaluate(() => getSelection().removeAllRanges());
+    // The paragraph whose last line sits lowest on screen is lifted above the bar.
+    const id = await page.evaluate(() => {
+      const last = [...document.querySelectorAll('#text-pane p[id]')].filter(p => p.getBoundingClientRect().bottom < innerHeight).at(-1);
+      scrollBy(0, last.getBoundingClientRect().bottom - innerHeight + 4);
+      last.click();
+      return last.id;
+    });
+    await page.waitForTimeout(300);
+    const gap = await page.evaluate(id => document.querySelector('.passage-bar').getBoundingClientRect().top - document.getElementById(id).getBoundingClientRect().bottom, id);
+    assert.ok(gap >= 8, 'gap ' + gap);
+    // Paragraph icons are off screen but focusable, and appear on focus.
+    const icon = page.locator('#a1-s8-c3 .copy-btn');
+    assert.ok((await icon.boundingBox()).width <= 1);
+    await page.keyboard.press('Tab');
+    await icon.focus();
+    assert.ok((await icon.boundingBox()).width > 10);
+    const heading = await page.locator('#article-1 h2 .copy-btn').boundingBox();
+    assert.ok(heading.width >= 44 && heading.height >= 44, JSON.stringify(heading));
+    assert.equal(await page.locator('.passage-hint').isVisible(), true);
+    await close(page);
+    const desktop = await fresh();
+    await ready(desktop, '/en/#a1-s8-c3');
+    await desktop.locator('#a1-s8-c3').click();
+    assert.equal(await desktop.locator('.passage-bar').isVisible(), false);
+    assert.equal(await desktop.locator('.passage-hint').isVisible(), false);
+    await close(desktop);
+  });
+  await test('parchment scan fits inside its frame; phone footer sits at the end of the page', async () => {
+    for (const [width, height] of [[1440, 900], [1024, 768], [1920, 1080], [1280, 640]]) {
+      const page = await fresh(width);
+      await page.setViewportSize({ width, height });
+      await ready(page, '/en/');
+      await page.waitForFunction(() => { const i = document.getElementById('page-img'); return i.naturalWidth > 100 && i.complete && !i.closest('.is-loading'); });
+      const box = await page.evaluate(() => {
+        const f = document.getElementById('image-frame').getBoundingClientRect(), i = document.getElementById('page-img').getBoundingClientRect(), n = document.getElementById('page-img');
+        const pane = document.getElementById('image-pane').getBoundingClientRect(), meta = document.querySelector('.image-pane__meta').getBoundingClientRect();
+        return { inside: i.top >= f.top && i.bottom <= f.bottom && i.left >= f.left && i.right <= f.right && meta.bottom <= pane.bottom, ratio: (i.width / i.height) / (n.naturalWidth / n.naturalHeight), frame: [f.width, f.height], img: [i.width, i.height] };
+      });
+      assert.ok(box.inside, `${width}x${height} ${JSON.stringify(box)}`);
+      console.log('  scan', width, height, box.img.map(Math.round).join('x'), 'in', box.frame.map(Math.round).join('x'));
+      await close(page);
+    }
+    const page = await phone('/en/');
+    assert.deepEqual(await page.evaluate(() => {
+      const f = document.getElementById('site-footer'), r = f.getBoundingClientRect(), full = f.querySelector('.footer-full');
+      return [getComputedStyle(f).position, Math.abs(r.bottom + scrollY - document.documentElement.scrollHeight) < 2, full.clientHeight === full.scrollHeight && full.clientHeight > 100];
+    }), ['static', true, true]);
     await close(page);
   });
   await test('EN/ES source text remains readable without JavaScript', async () => {

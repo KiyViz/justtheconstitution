@@ -64,7 +64,9 @@
       para: paraIdx + 1,
       totalParas: am.paragraphs.length,
       anchor: `${am.id}-s${paraIdx + 1}`,
-      label: `${JTC.t("prefix.amendment")} ${am.num}, ${JTC.t("prefix.section")} ${paraIdx + 1}`
+      // Most amendments are one unnumbered paragraph; only the rest have sections.
+      label: `${JTC.t("prefix.amendment")} ${am.num}`
+        + (am.paragraphs.length > 1 ? `, ${JTC.t("prefix.section")} ${paraIdx + 1}` : "")
     };
   }
 
@@ -77,7 +79,11 @@
     return JTC.formatCitation(source, text, mode, opts);
   }
 
+  // What each host element stands for, so passage.js can act on a tapped one.
+  const passages = new WeakMap();
+
   function addCopyButton(host, getText, source, label) {
+    if (source) passages.set(host, { source, getText: typeof getText === "function" ? getText : () => getText });
     const action = JTC.t("copy.passage");
     const ariaLabel = source && source.label ? `${action} — ${source.label}` : action;
     const btn = el("button", {
@@ -334,7 +340,20 @@
     setTimeout(() => URL.revokeObjectURL(url), 500);
   }
 
+  // Human label for any passage id, e.g. "Article I, Section 8, ¶ 3".
+  function passageLabel(id) {
+    if (id === "amendments") return JTC.t("section.amendments");
+    for (let node = document.getElementById(id); node; node = node.parentElement && node.parentElement.closest(".anchor")) {
+      const hosts = [node, ...node.querySelectorAll("p, h2, h3, .section-head, .signatures__pres")];
+      const host = hosts.find(h => passages.has(h) && passages.get(h).source.anchor === node.id);
+      if (host) return passages.get(host).source.label;
+    }
+    return "";
+  }
+
   JTC.hydrateText = hydrateText;
+  JTC.passageOf = host => passages.get(host);
+  JTC.passageLabel = passageLabel;
   JTC.addCopyButton = addCopyButton;
   JTC.addShareButton = addShareButton;
   JTC.articleFullText = articleFullText;

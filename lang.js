@@ -1,6 +1,6 @@
 /* ===== justtheconstitution — lang =====
-   Language/locale switcher. Globe icon expands on hover to show
-   the current language name; clicking switches to the next locale.
+   Language/locale switcher. The button names the language it switches to;
+   build.js writes that name into the page.
    Depends on: core (el). */
 (() => {
   const JTC = window.JTC;
@@ -13,14 +13,7 @@
     if (!Array.isArray(locales) || locales.length < 2 || locales.some(l => !l || !/^[a-z]{2}$/.test(l.code))) return;
 
     const btn = document.getElementById("lang-btn");
-    const label = document.getElementById("lang-label");
-    if (!btn || !label) return;
-
-    // Show current language name + keyboard shortcut on hover. The shortcut
-    // suffix mirrors how other header tool buttons advertise their bindings
-    // in their slide-out labels (e.g., "Reader mode (Shift+R)").
-    const currentLocale = locales.find(l => l.code === current);
-    if (currentLocale) label.textContent = currentLocale.name + " (Shift+L)";
+    if (!btn) return;
 
     // Find the next locale to switch to
     const currentIdx = locales.findIndex(l => l.code === current);
@@ -28,7 +21,8 @@
 
     btn.addEventListener("click", () => {
       JTC.storage.setItem("jtc:lang", nextLocale.code);
-      const hash = JTC.suppressHashSync || !JTC.readerReady ? location.hash : '#' + JTC.getReadingPassage();
+      const hash = JTC.suppressHashSync || !JTC.readerReady ? location.hash
+        : window.scrollY > 0 ? '#' + JTC.getReadingPassage() : '';
       location.href = "../" + nextLocale.code + "/" + hash;
     });
   }

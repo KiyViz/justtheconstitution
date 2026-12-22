@@ -13,8 +13,10 @@ All in `styles.css`. "Tablet" ≈ 721–1100px; "mobile" ≈ ≤720px.
 | `min-width: 1101px` | Desktop: inline TOC shown; `#menu-btn` (hamburger) hidden. |
 | `max-width: 1100px` | Tablet/compact: inline TOC hidden → hamburger drawer only; progress labels hidden. |
 | `max-width: 960px` | Image (parchment) pane hidden; reader becomes single-column. |
-| `max-width: 720px` | Mobile: header/progress padding tighten to 14px; lang/reader/mode buttons move into the Settings "Tools" row. |
+| `max-width: 720px` | Mobile: header/progress padding tighten to 14px; share/reader/mode buttons move into the Settings "Tools" row; Search and Contents show icons only; the site name loses its mark and ".org"; the footer is static and always expanded. |
 | `max-width: 640px` | Text-pane padding shrinks. |
+| `max-width: 350px` | Header shows the mark instead of the site name. |
+| `hover: none` | Touch: paragraph copy/share icons give way to the passage bar (`passage.js`); heading icons get 44px targets. Test with a touch-emulated browser, not just a narrow window. |
 
 A rule "tuned for desktop" can read wrong at tablet once labels/panes drop
 out — check what's hidden at the breakpoint before adjusting padding.

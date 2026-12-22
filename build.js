@@ -108,6 +108,8 @@ function renderContent(C, S, locale) {
   L.push(`${ind}<h1 class="doc-title">${esc(S["doc.title"])}</h1>`);
   if (S["doc.subtitle"]) L.push(`${ind}<p class="doc-subtitle">${esc(S["doc.subtitle"])}</p>`);
   L.push(`${ind}<div class="doc-tag">${esc(S["doc.tag"])}</div>`);
+  // Shown by CSS on touch screens only, where tapping opens the passage bar.
+  L.push(`${ind}<p class="passage-hint">${esc(S["passage.hint"])}</p>`);
 
   // Preamble — locale-specific SVG dropcaps modeled on the engrossed
   // Constitution letterforms. The visible text stays in the DOM (visually
@@ -323,7 +325,6 @@ const CLIENT_KEYS = [
   'btn.share', 'btn.share_aria',
   'btn.reader_aria', 'btn.reader_title',
   'btn.mode_aria', 'btn.mode_title',
-  'lang.button_aria', 'lang.button_title',
   'settings.mode_oled', 'settings.color', 'settings.typeface',
   'settings.copy_label', 'settings.copy_plain',
   'settings.copy_bluebook', 'settings.copy_mla', 'settings.copy_chicago',
@@ -349,7 +350,6 @@ const CLIENT_KEYS = [
   'share.email_body_prefix', 'share.email_subject_default',
   'share.page_tweet_text', 'share.page_native_title',
   'share.title',
-  'share.toast_paste_instagram', 'share.toast_paste_tiktok',
   'download.button', 'download.filename',
   'md.source_footer', 'doc.title', 'doc.tag',
   'progress.preamble', 'progress.preamble_short',
@@ -361,7 +361,9 @@ const CLIENT_KEYS = [
   'image.page_caption_3', 'image.page_caption_4',
   'image.bor_title', 'image.bor_tag', 'image.bor_caption',
   'ordinal.st', 'ordinal.nd', 'ordinal.rd', 'ordinal.th',
-  'lang.button_aria', 'lang.button_title'
+  'share.copy_link', 'btn.reader_label', 'btn.mode_label',
+  'passage.copy', 'passage.cite', 'passage.aria', 'passage.close',
+  'resume.notice', 'resume.top'
 ];
 
 function buildRuntimeStrings(S) {
@@ -393,7 +395,7 @@ function fileHash(filePath) {
 // state through window.JTC, so joining them in order is a safe bundle.
 const READER_MODULES = [
   'core.js', 'citations.js', 'share.js', 'tweaks.js', 'images.js', 'reader.js',
-  'progress.js', 'nav.js', 'search.js', 'lang.js', 'app.js'
+  'progress.js', 'nav.js', 'passage.js', 'search.js', 'lang.js', 'app.js'
 ];
 
 // Minify source text, write it, and return its root-relative URL. The hash

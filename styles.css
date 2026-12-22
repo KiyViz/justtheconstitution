@@ -389,79 +389,34 @@ body {
   min-height: var(--header-h);
 }
 /* ── Wordmark / home link ──
-   Default state: the engrossed "We" mark (theme-aware via currentColor).
-   Hover/focus: write-on. The wordmark text starts clipped to a 0-width
-   sliver at its left edge; on hover, a clip-path inset retracts at a
-   constant rate (linear timing) so the title appears to be drawn in by
-   a pen, left-to-right. On un-hover, the clip retracts in reverse —
-   write-off. The "We" mark fades quickly so it doesn't fight the writing.
-
-   Performance notes for low-end devices:
-   - clip-path: inset() with rect insets is the cheapest CSS animation
-     available — Chrome/Safari composite it on the GPU as a layer mask,
-     no per-frame layout or paint of the text itself.
-   - No filter, no blur, no box-shadow animation.
-   - No will-change — it pins the element on a compositor layer for
-     the lifetime of the page, costing memory we don't need to spend.
-   - opacity is universally cheap.
-   The two transitions touch only opacity and clip-path; total work
-   per frame is O(1) regardless of the title's length. */
+   Mark + site name. Phones drop the mark and ".org" to make room; the
+   narrowest (350px and below) keep only the mark. */
 .wordmark {
-  position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   height: 44px;
-  /* Min-width holds the wordmark-text width so the swap doesn't reflow. */
-  min-width: 168px;
+  flex-shrink: 0;
   font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: -0.01em;
   font-size: 15px;
   color: var(--ink);
   text-decoration: none;
-  isolation: isolate;
 }
 .wordmark__mark {
   display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
   width: 44px;
   height: 44px;
-  opacity: 1;
-  /* Mark clears fast so the reveal has the stage. */
-  transition: opacity 100ms linear;
 }
 .wordmark__mark svg {
   width: 100%;
   height: 100%;
   display: block;
 }
-.wordmark__text {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  white-space: nowrap;
-  opacity: 1;
-  /* Default = clipped to a 0-height strip at the top (100% inset from
-     the bottom). Hover retracts the bottom inset to 0%, revealing the
-     text top-down along the Y axis. Faster + eased curve so it feels
-     snappy and responsive to hover rather than a slow write-on. */
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 260ms cubic-bezier(.4, 0, .2, 1);
-  pointer-events: none;
-}
-.wordmark:hover .wordmark__mark,
-.wordmark:focus-visible .wordmark__mark { opacity: 0; }
-.wordmark:hover .wordmark__text,
-.wordmark:focus-visible .wordmark__text { clip-path: inset(0 0 0 0); }
+.wordmark__text { white-space: nowrap; }
 .wordmark .dot { color: var(--ink-faint); font-weight: 400; }
 .wordmark b { font-weight: 700; }
-@media (prefers-reduced-motion: reduce) {
-  /* Instant swap — interaction stays discoverable, motion does not. */
-  .wordmark__mark,
-  .wordmark__text { transition: none; }
-}
 .header-spacer { flex: 1; }
 
 .icon-btn {
@@ -487,12 +442,12 @@ body {
 .icon-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .icon-btn:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
 .icon-btn svg { width:16px; height:16px; display:block; }
-.menu-label { display: none; }
-@media (min-width: 720px) { .menu-label { display: inline; } }
-/* Toolbar labels — expand on hover/focus, mirroring the language switcher.
-   The :has() selector applies the layout overrides (overflow + zero gap +
-   tighter padding) only to icon-btns that contain a label, so menu-btn and
-   lang-btn keep their existing behaviors untouched. */
+.icon-btn svg { flex-shrink: 0; }
+/* A word that is always part of its button (Contents, Search, language). */
+.btn-word { white-space: nowrap; }
+/* Toolbar labels — expand on hover/focus. The :has() selector applies the
+   layout overrides (overflow + zero gap + tighter padding) only to icon-btns
+   that contain one, so buttons with a .btn-word are untouched. */
 .icon-btn:has(.icon-btn__label) {
   overflow: hidden;
   gap: 0;
@@ -515,19 +470,13 @@ body {
 .icon-btn:hover .icon-btn__label,
 .icon-btn:focus-visible .icon-btn__label {
   /* 200px fits the longest title in either locale
-     ("Search (Ctrl/Cmd+F or /)" / "Buscar (Ctrl/Cmd+F o /)"). */
+     ("Reader mode (Shift+R)" / "Compartir (Shift+S)"). */
   max-width: 200px;
   margin-left: 6px;
   opacity: 1;
 }
-@media (hover: none) {
-  /* No hover on touch — show a partial label as a discoverability hint. */
-  .icon-btn__label {
-    max-width: 40px;
-    margin-left: 4px;
-    opacity: 0.8;
-  }
-}
+/* No room to expand in the compact header; the title tooltip still names them. */
+@media (max-width: 1100px) { .icon-btn__label { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .icon-btn__label { transition: none; }
 }
@@ -925,11 +874,12 @@ body {
 .image-pane {
   background: var(--image-pane);
   border-left: 1px solid var(--hairline);
-  padding: 48px 24px 120px;
+  padding: 48px 24px 24px;
   position: sticky;
   top: calc(var(--header-h) + var(--progress-h) + 16px);
   align-self: start;
-  max-height: calc(100vh - var(--header-h) - var(--progress-h) - 32px);
+  /* A definite height, so the scan can size itself to fit inside. */
+  height: calc(100vh - var(--header-h) - var(--progress-h) - 32px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1251,6 +1201,7 @@ body {
 
 .image-frame {
   flex: 1;
+  min-height: 0;
   background: var(--image-mat);
   border-radius: 6px;
   padding: 14px;
@@ -1717,6 +1668,22 @@ body {
   padding-top: 20px;
 }
 .footer-byline { margin-top: 4px; }
+/* Phones: an ordinary footer at the end of the page, always in full. */
+@media (max-width: 720px) {
+  .site-footer,
+  .site-footer.is-expanded {
+    position: static;
+    background: var(--bg);
+    padding: 10px 24px calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .footer-full,
+  .site-footer.is-expanded .footer-full {
+    max-height: none;
+    opacity: 1;
+    padding-top: 20px;
+    transition: none;
+  }
+}
 .footer-sentinel { height: 0; margin: 0; padding: 0; }
 
 /* ===== Subpage shared chrome ===== */
@@ -1996,8 +1963,7 @@ body {
 /* ── Tools row (settings panel, mobile only) ──
    Mirrors the desktop header's secondary icons (lang / reader / mode) for
    small screens where those icons are stripped from the header to avoid
-   overflow. Buttons are icon-only by default; the label slides in on
-   hover/focus, matching the language switcher's expand pattern.
+   overflow.
 
    Hidden by default — only revealed in the @media (max-width: 720px)
    block at the bottom of this file. Desktop already has these actions
@@ -2009,18 +1975,19 @@ body {
   flex-wrap: wrap;
 }
 .tools-btn {
-  height: 40px;
-  min-width: 44px;
+  height: 44px;
   padding: 0 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   background: transparent;
   border: 1px solid var(--hairline);
   color: var(--ink);
   border-radius: 8px;
   cursor: pointer;
-  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 13px;
   transition: background-color .12s ease, border-color .12s ease;
 }
 .tools-btn:hover { background: var(--chip-bg); border-color: var(--rule); }
@@ -2029,28 +1996,8 @@ body {
   outline-offset: 2px;
 }
 .tools-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
-.tools-btn__label {
-  display: inline-block;
-  max-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  opacity: 0;
-  margin-left: 0;
-  transition: max-width .2s ease, opacity .15s ease, margin-left .2s ease;
-}
-.tools-btn:hover .tools-btn__label,
-.tools-btn:focus-visible .tools-btn__label {
-  max-width: 140px;
-  margin-left: 8px;
-  opacity: 1;
-}
 @media (prefers-reduced-motion: reduce) {
-  .tools-btn,
-  .tools-btn__label { transition: none; }
+  .tools-btn { transition: none; }
 }
 
 /* ===== Responsive tweaks ===== */
@@ -2061,27 +2008,26 @@ body {
    still line up with the header. Mobile (<=720px) tightens further to 14px. */
 @media (max-width: 1100px) { .progress { top: var(--header-h); padding: 6px 20px 6px; } }
 @media (max-width: 720px) {
-  .wordmark { font-size: 14px; height: 40px; min-width: 154px; }
-  .wordmark__mark { width: 40px; height: 40px; }
+  .wordmark { font-size: 14px; height: 40px; }
+  .wordmark__mark,
+  .wordmark .dot { display: none; }
   .icon-btn { padding: 0 10px; }
   .site-header__row { padding: 8px 14px; gap: 6px; }
   .progress { padding: 6px 14px 6px; }
-  /* Mobile overflow: keep only Search / Share / Settings in the header
-     (plus the menu button + wordmark on the left). The hidden actions
-     remain reachable via the Tools row inside Settings. */
-  #lang-btn,
-  #reader-toggle,
-  #mode-toggle { display: none; }
+  /* Phones keep Contents, the name, Search, language and Settings. The rest
+     move to the Tools row inside Settings. */
+  .site-header #share-btn,
+  .site-header #reader-toggle,
+  .site-header #mode-toggle { display: none; }
+  .site-header .btn-word { display: none; }
+  .site-header .lang-btn .btn-word { display: inline; }
+  .site-header .lang-btn svg { display: none; }
   /* Reveal Tools row on mobile only — it duplicates desktop header
      actions, so showing it on desktop would be redundant chrome. */
   .tools-row { display: block; }
-  /* Icon-only on phones: the (hover: none) partial-label hint above
-     reserves 40px and causes cutoff at narrow widths. Drop labels
-     entirely here and re-center the icon (undoing icon-btn:has(label)'s
-     10px padding from the base rule). aria-label keeps the buttons
-     readable to assistive tech. */
-  .icon-btn__label { display: none; }
-  .icon-btn:has(.icon-btn__label) { padding: 0; min-width: 36px; justify-content: center; }
+  .icon-btn:has(.icon-btn__label),
+  .site-header #menu-btn,
+  .site-header #search-btn { padding: 0; min-width: 36px; justify-content: center; }
 }
 
 html { scrollbar-color: var(--rule) transparent; }
@@ -2165,46 +2111,6 @@ html { scrollbar-color: var(--rule) transparent; }
 .share-row svg { width: 16px; height: 16px; flex: 0 0 16px; color: var(--ink-soft); }
 .share-row:hover svg { color: var(--ink); }
 
-/* ===== Language switcher =====
-   Override two icon-btn defaults so the idle state hugs the icon:
-   - gap: 0 — kill the 8px flex gap that reserves empty space between
-     the icon and the collapsed label.
-   - padding: 0 10px — symmetric tight padding; combined with the
-     16px icon and the 36px min-width, the icon centers exactly.
-   The label's own margin-left (animated 0 → 6px on hover) handles
-   spacing when it expands. */
-.lang-btn {
-  overflow: hidden;
-  gap: 0;
-  padding: 0 10px;
-}
-.lang-btn svg { flex-shrink: 0; }
-.lang-label {
-  display: inline-block;
-  max-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  opacity: 0;
-  margin-left: 0;
-  transition: max-width .2s ease, opacity .15s ease, margin-left .2s ease;
-}
-.lang-btn:hover .lang-label,
-.lang-btn:focus-visible .lang-label {
-  max-width: 160px;
-  margin-left: 6px;
-  opacity: 1;
-}
-@media (hover: none) {
-  .lang-label {
-    max-width: 30px;
-    margin-left: 4px;
-    opacity: 0.8;
-  }
-}
-
 /* ===== Share toast ===== */
 .share-toast {
   position: fixed;
@@ -2229,6 +2135,7 @@ html { scrollbar-color: var(--rule) transparent; }
 
 /* Hide share UI in pure reader mode */
 [data-reader="pure"] #share-btn,
+[data-reader="pure"] #tools-share-btn,
 [data-reader="pure"] .share-pop,
 [data-reader="pure"] .share-toast { display: none !important; }
 
@@ -2316,10 +2223,6 @@ html { scrollbar-color: var(--rule) transparent; }
 .text-pane .section-head:hover > .copy-btn,
 .signatures__pres:hover > .copy-btn,
 .copy-btn:focus-visible { opacity: 0.8; }
-/* On touch devices there's no hover — keep them barely visible. */
-@media (hover: none) {
-  .copy-btn { opacity: 0.5; }
-}
 /* Text label next to the copy icon — hidden on mobile to preserve the
    icon-only affordance at small widths. */
 .copy-label {
@@ -2345,8 +2248,8 @@ html { scrollbar-color: var(--rule) transparent; }
 /* ===== Per-passage share buttons =====
    Sibling of .copy-btn at every copyable host (preamble, articles,
    sections, clauses, amendments, amendment paragraphs, signatures).
-   Mirrors .copy-btn behavior: hidden until parent hover (desktop),
-   barely visible on touch, no label below 600px. Hands off to the
+   Mirrors .copy-btn behavior: hidden until parent hover (desktop). Touch
+   screens have their own rules under "Passage bar". Hands off to the
    shared #share-pop popover via JTC.openShareFor. */
 .share-btn-passage {
   appearance: none;
@@ -2375,9 +2278,6 @@ html { scrollbar-color: var(--rule) transparent; }
 .text-pane .section-head:hover > .share-btn-passage,
 .signatures__pres:hover > .share-btn-passage,
 .share-btn-passage:focus-visible { opacity: 0.8; }
-@media (hover: none) {
-  .share-btn-passage { opacity: 0.5; }
-}
 /* Signatures: pin share button next to the (also absolutely-positioned)
    copy button so they don't disrupt the centred president layout. */
 .signatures__pres > .share-btn-passage {
@@ -2395,6 +2295,145 @@ html { scrollbar-color: var(--rule) transparent; }
 /* Hide per-passage share affordance in pure reader mode (matches the
    top-level share UI suppression above). */
 [data-reader="pure"] .share-btn-passage { display: none !important; }
+
+/* ===== Passage bar (passage.js) =====
+   Touch screens have no hover: tapping a paragraph selects it and opens the
+   bar, and heading icons stay visible at a finger-sized target. */
+.passage-hint { display: none; }
+@media (hover: none) {
+  .text-pane .passage-hint {
+    display: block;
+    margin: -24px 0 40px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-faint);
+  }
+  [data-reader="pure"] .text-pane .passage-hint { display: none; }
+
+  .copy-btn,
+  .share-btn-passage { opacity: 0.5; }
+  .text-pane :is(h2, h3, .section-head, .signatures__pres) > :is(.copy-btn, .share-btn-passage) {
+    min-width: 44px;
+    height: 44px;
+    margin-block: -14px;
+  }
+  .signatures__pres > .share-btn-passage { right: 44px; }
+  .copy-label { display: none; }
+
+  /* The bar replaces the paragraph icons on screen. They stay in the page for
+     screen readers and keyboards, and appear when focused. */
+  html:not([data-reader="pure"]) .text-pane p > :is(.copy-btn, .share-btn-passage):not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.text-pane p.is-selected {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 1px;
+}
+[data-reader="pure"] .text-pane p.is-selected { background: none; box-shadow: none; }
+
+.passage-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 50;
+  padding: 10px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-elev);
+  border-top: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+  font-family: var(--font-sans);
+  color: var(--ink);
+}
+.passage-bar[hidden],
+[data-reader="pure"] .passage-bar { display: none; }
+.passage-bar__cite {
+  margin: 0 8px 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  text-align: center;
+}
+.passage-bar__actions {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.passage-bar__btn {
+  appearance: none;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 4px 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  font: 500 13px/1.25 var(--font-sans);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+.passage-bar__close { flex: 0 0 44px; }
+.passage-bar__close svg { width: 18px; height: 18px; display: block; margin: auto; }
+.passage-bar__btn:active { background: var(--chip-bg); }
+.passage-bar__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ===== Resume notice (progress.js) ===== */
+.resume-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 56px;                      /* clears the desktop footer bar */
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 4px 4px 4px 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.35;
+}
+/* The passage bar takes the same spot; the notice returns when it closes. */
+.passage-bar:not([hidden]) ~ .resume-bar { display: none; }
+.resume-bar button {
+  appearance: none;
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.resume-bar .resume-bar__top {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+.resume-bar button:hover { background: var(--chip-bg); }
+.resume-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.resume-bar__close { flex-shrink: 0; }
+.resume-bar__close svg { width: 16px; height: 16px; display: block; margin: auto; }
+@media (max-width: 720px) {
+  .resume-bar { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+}
 
 /* ===== Signatures — footnotes for abbreviated parchment names ===== */
 .signatures { counter-reset: sig-fn; }
@@ -2529,9 +2568,9 @@ html { scrollbar-color: var(--rule) transparent; }
 
 /* Keep every header action reachable at narrow widths and high zoom. */
 @media (max-width: 400px) {
-  .site-header .wordmark { min-width: 40px; flex: 1 1 40px; }
-  .site-header .wordmark__text { display: none; }
-  .site-header .wordmark:hover .wordmark__mark,
-  .site-header .wordmark:focus-visible .wordmark__mark { opacity: 1; }
   .site-header__row { gap: 4px; padding-inline: 8px; }
+}
+@media (max-width: 350px) {
+  .wordmark__mark { display: inline-flex; width: 40px; height: 40px; }
+  .wordmark__text { display: none; }
 }
