@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
+const vm = require('node:vm');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
@@ -61,6 +62,16 @@ async function test(name, run) { await run(); console.log('PASS ' + name); }
       await page.waitForFunction(() => JTC.readerReady);
       await page.waitForTimeout(400);
       await atPassage(page, 'a1-s8-c3');
+      await close(page);
+    });
+  }
+  for (const [locale, file] of [['en', 'constitution.js'], ['es', 'constitution.es.js']]) {
+    await test(`${locale}: text rebuilt from the page equals the source data`, async () => {
+      const ctx = { window: {} };
+      vm.runInNewContext(fs.readFileSync(path.join(root, 'data', file), 'utf8'), ctx);
+      const page = await fresh();
+      await ready(page, `/${locale}/`);
+      assert.deepEqual(await page.evaluate(() => window.CONSTITUTION), JSON.parse(JSON.stringify(ctx.window.CONSTITUTION)));
       await close(page);
     });
   }

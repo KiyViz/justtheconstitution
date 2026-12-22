@@ -406,11 +406,25 @@ function writeMinified(outFile, source, loader = 'js') {
   return `${outFile}?v=${fileHash(path.join(ROOT, outFile))}`;
 }
 
+// The page already contains every passage, so the data file carries only what
+// surrounds them: IDs, labels, headings, pages, years, signatures and paragraph
+// counts. fillText() in reader.js puts the passages back from the page.
+function renderStructure(C) {
+  const count = part => ({ ...part, paragraphs: part.paragraphs.length });
+  const { text, ...preamble } = C.preamble;
+  return `window.CONSTITUTION=${JSON.stringify({
+    ...C,
+    preamble,
+    articles: C.articles.map(a => ({ ...a, sections: a.sections.map(count) })),
+    amendments: C.amendments.map(count)
+  })};`;
+}
+
 function buildAssets() {
   const source = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
   const data = {};
   for (const [locale, config] of Object.entries(LOCALES)) {
-    data[locale] = writeMinified(config.data.replace(/\.js$/, '.min.js'), source(config.data));
+    data[locale] = writeMinified(`data/structure.${locale}.min.js`, renderStructure(loadConstitution(config.data)));
   }
   return {
     css: writeMinified('styles.min.css', source('styles.css'), 'css'),

@@ -38,7 +38,9 @@ Referenced from `CLAUDE.md`. Read this before any build or file-structure work.
 - `404.html`
 - `reader.bundle.min.js` (every reader module, joined in load order),
   `theme.min.js` (subpages), `styles.min.css`
-- `data/constitution.min.js`, `data/constitution.es.min.js`
+- `data/structure.en.min.js`, `data/structure.es.min.js` — document structure
+  without the text. The text is in the page; `fillText()` in `reader.js` reads it
+  back into `window.CONSTITUTION` at startup.
 - `en/strings.min.js`, `es/strings.min.js` — runtime string tables
 - `sitemap.xml`, `en/sitemap.xml`, `es/sitemap.xml`, `robots.txt`
 

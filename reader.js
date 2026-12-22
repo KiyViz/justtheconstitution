@@ -176,11 +176,24 @@
   }
 
   // ---- Text pane ----
+  // The data file holds paragraph counts, not text (see renderStructure() in
+  // build.js). Read the passages from the page so CONSTITUTION has the same shape
+  // as data/constitution*.js. Must run before anything is added to the paragraphs.
+  function fillText() {
+    const text = id => document.getElementById(id).textContent;
+    const passages = (count, prefix) => Array.from({ length: count }, (_, i) => text(prefix + (i + 1)));
+    C.preamble.text = text(C.preamble.id).trim();
+    C.articles.forEach(a => a.sections.forEach(s => { s.paragraphs = passages(s.paragraphs, `${s.id}-c`); }));
+    C.amendments.forEach(am => { am.paragraphs = passages(am.paragraphs, `${am.id}-s`); });
+  }
+
   // Walk pre-rendered DOM and attach interactive elements that build.js omits:
   // copy buttons on every copyable element, page-chip buttons on each article,
   // and the download CTA button. Selectors must match renderContent() in build.js.
   function hydrateText() {
+    fillText();
     const pane = document.getElementById("text-pane");
+
     // Preamble
     const preP = pane.querySelector("#preamble > p.preamble");
     if (preP) addCopyButton(preP, C.preamble.text, preambleSrc(), JTC.t("copy.excerpt"));

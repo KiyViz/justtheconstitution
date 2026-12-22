@@ -28,6 +28,10 @@ for (const locale of ['en', 'es']) {
     assert.equal(crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex').slice(0, 8), v, `${file} hash`);
   }
   const {JTC, CONSTITUTION:C} = load(locale);
+  const structure = read(`data/structure.${locale}.min.js`);
+  for (const text of [C.preamble.text, ...C.articles.flatMap(a => a.sections.flatMap(s => s.paragraphs)), ...C.amendments.flatMap(a => a.paragraphs)]) {
+    assert.ok(!structure.includes(JSON.stringify(text).slice(1, -1)), `${locale} structure file repeats a passage`);
+  }
   for (const key of ['toc.download_aria', 'toc.download_title', 'copy.passage', 'btn.share']) assert.notEqual(JTC.t(key), key);
   for (const amendment of C.amendments) {
     const source = {kind:'amendment',am:Number(amendment.id.slice(3)),anchor:amendment.id};
@@ -51,7 +55,7 @@ assert.equal(es.amendments[26].paragraphs[0], 'Ninguna ley que varíe la remuner
 assert.doesNotMatch(read('data/constitution.es.js'), /ascertained|nuestros Posteridad|uno tercio/);
 for (const asset of ['styles.min.css', 'theme.min.js', 'assets/favicon-we.svg']) assert.ok(read('404.html').includes(`"/${asset}?v=`));
 assert.doesNotMatch(read('sitemap.xml'), /lastmod/);
-const outputs = ['index.html','404.html','sitemap.xml','styles.min.css','theme.min.js','reader.bundle.min.js', ...['en','es'].flatMap(l => [`${l}/index.html`,`${l}/info/index.html`,`${l}/strings.min.js`,`${l}/sitemap.xml`])];
+const outputs = ['index.html','404.html','sitemap.xml','styles.min.css','theme.min.js','reader.bundle.min.js', ...['en','es'].flatMap(l => [`${l}/index.html`,`${l}/info/index.html`,`${l}/strings.min.js`,`data/structure.${l}.min.js`,`${l}/sitemap.xml`])];
 const before = outputs.map(read);
 // A different calendar day must not alter sitemaps or any other generated output.
 execFileSync(process.execPath, ['-e', "const D=Date;global.Date=class extends D{constructor(...a){super(...(a.length?a:['2030-01-01T00:00:00Z']))}};require('./build.js')"], {stdio:'pipe'});
