@@ -48,6 +48,15 @@ function ordinal(n) {
 // ── Page model ──
 // Every page in reading order. blocks are the sections of an article; the
 // preamble and amendments have a single block without a heading.
+// What a reader of this page should know about the Spanish source.
+function sourceNotes(locale, id, S) {
+  if (locale !== 'es') return [];
+  const keys = ['translation.errors'];
+  if (id === 'am-27') keys.push('translation.repair');
+  if (id === 'article-2' || id === 'article-7') keys.push('translation.gaps');
+  return keys.map(k => S[k]);
+}
+
 function listPages(C, S, locale, siteUrl) {
   const JTC = loadModules(C, S);
   const { sources, PAGE_IMAGES } = JTC;
@@ -73,7 +82,7 @@ function listPages(C, S, locale, siteUrl) {
       locale, url, path: new URL(url).pathname, slug: url.split('/').at(-2), readerUrl: `/${locale}/#${source.anchor}`,
       title: fill(S['prov.title'], { name: p.name }),
       cites: ['_bluebookCite', '_mlaCite', '_chicagoCite'].map(fn => period(JTC.cite[fn](source) + marker)),
-      id: source.anchor, ...p
+      id: source.anchor, notes: sourceNotes(locale, source.anchor, S), ...p
     };
   };
 
@@ -126,7 +135,7 @@ function renderBody(page, prev, next, S, esc) {
   L.push(`<section class="provision__aside">\n  <h2>${esc(S['prov.cite'])}</h2>\n  <dl class="provision__cites">`);
   ['Bluebook', 'MLA', 'Chicago'].forEach((style, i) => L.push(`    <div><dt>${style}</dt><dd>${esc(page.cites[i])}</dd></div>`));
   L.push('  </dl>\n</section>');
-  L.push(`<section class="provision__aside">\n  <h2>${esc(S['prov.source'])}</h2>\n  <p><a href="${esc(page.source.url)}" target="_blank" rel="noopener">${esc(page.source.name)}</a></p>\n</section>`);
+  L.push(`<section class="provision__aside">\n  <h2>${esc(S['prov.source'])}</h2>\n  <p><a href="${esc(page.source.url)}" target="_blank" rel="noopener">${esc(page.source.name)}</a></p>${page.notes.map(n => `\n  <p>${esc(n)}</p>`).join('')}\n</section>`);
   L.push(`<section class="provision__aside">\n  <h2>${esc(S['prov.scan'])}</h2>`);
   page.scans.forEach(s => L.push(`  <figure><a href="${esc(s.src)}"><img src="${esc(s.src)}" alt="${esc(s.alt)}" width="${s.width}" height="${s.height}" loading="lazy" decoding="async" /></a><figcaption>${esc(s.caption)}</figcaption></figure>`));
   L.push('</section>');
@@ -194,7 +203,7 @@ function renderMarkdown(page, S) {
     if (b.heading) L.push(`## ${b.heading}`, '');
     b.passages.forEach(x => L.push(x.text, ''));
   });
-  L.push('---', '', `${S['prov.cite']}: ${page.cites[0]}`, '', `URL: ${page.url}`, '', `${S['prov.source']}: [${page.source.name}](${page.source.url})`, '');
+  L.push('---', '', `${S['prov.cite']}: ${page.cites[0]}`, '', `URL: ${page.url}`, '', `${S['prov.source']}: [${page.source.name}](${page.source.url})`, '', ...page.notes.flatMap(n => [n, '']));
   return L.join('\n');
 }
 
@@ -202,6 +211,7 @@ function renderJson(pages, S, locale) {
   const sources = [...new Map(pages.map(p => [p.source.url, p.source])).values()];
   return JSON.stringify({
     title: S['schema.name'], language: locale, sources, license: LICENSE,
+    ...(locale === 'es' ? { notes: ['errors', 'repair', 'gaps'].map(k => S[`translation.${k}`]) } : {}),
     passages: pages.flatMap(page => page.blocks.flatMap(b => b.passages.map(x => ({
       id: x.id, label: x.label, text: x.text, url: x.url, citation: x.citation, source: page.source.url,
       ...(page.ratified ? { ratified: page.ratified } : {})

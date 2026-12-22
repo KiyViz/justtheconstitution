@@ -13,18 +13,27 @@ or legal interpretation.
 ## Spanish text (October 2026)
 
 The Spanish passages are the National Archives translation, verbatim except the
-two corrections below. Its other typos are kept, the same way the English text
-keeps the original spelling. Section numerals such as "2." are kept as NARA
+one repair below. Its errors are kept, the same way the English text keeps the
+original spelling. Section numerals such as "2." are kept as NARA
 prints them. Headings, subtitles, labels and other interface text are the
 site's own writing.
 
-Corrections (December 2026). Both repair broken accents in the NARA web page, not
-historic spelling. The info page tells readers about them.
+**Do not correct the translation**, including missing accents ("tendra facultad" in
+Article I §8, "Ningun Estado" in Amendment XIV §1). The info page, the reader's
+footer and every Spanish provision page tell readers that the source has errors.
+
+Only damaged characters may be repaired. There is one case. In Amendment XXVII the
+Archives' page turned each accented letter into another letter (ó→s, í→m, é→i,
+á→a), as happens when the top bit of a character is lost:
 
 | Passage | NARA page | This site |
 | --- | --- | --- |
-| Article I §8 cl. 1 | "El Congreso tendra facultad:" | "El Congreso tendrá facultad:" |
 | Amendment XXVII | "Ninguna ley que varme la remuneracisn de los servicios de los senadores y representantes tendra efecto hasta despuis de que se haya realizado una eleccisn de representantes." | "Ninguna ley que varíe la remuneración de los servicios de los senadores y representantes tendrá efecto hasta después de que se haya realizado una elección de representantes." |
+
+Checked word for word against the NARA page on December 21, 2026: all passages
+match except Amendment XXVII and the three listed below as not on the page. An
+earlier correction in Article I §8 ("tendrá") was undone that day, because
+it changed the source's spelling rather than a damaged character.
 
 Passage boundaries follow the English structure, which the build validates:
 

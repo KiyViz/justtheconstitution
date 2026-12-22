@@ -30,7 +30,7 @@ Every passage with its ID, label, text, URL, citation and source.
 
 - English Articles I–VII and signatures: [U.S. National Archives transcription](https://www.archives.gov/founding-docs/constitution-transcript), with the original 1787 spelling and punctuation
 - English amendments: [National Constitution Center](https://constitutioncenter.org/the-constitution/full-text)
-- Spanish text: [U.S. National Archives translation](https://www.archives.gov/espanol/constitucion), with two accent corrections (Article I, Section 8 and Amendment XXVII)
+- Spanish text: [U.S. National Archives translation](https://www.archives.gov/espanol/constitucion), verbatim. Its errors, such as missing accents, are kept; only garbled letters in Amendment XXVII are repaired. Article II, Section 1, Clause 3 and the two notes ending Article VII are not in it and come from an earlier Spanish version
 - Parchment scans: [U.S. National Archives](https://www.archives.gov/founding-docs/downloads)
 
 ## Link to a passage

@@ -32,6 +32,7 @@ for (const locale of ['en', 'es']) {
   assert.equal(pages[locale].length, 35);
   const json = JSON.parse(read(`constitution.${locale}.json`));
   assert.equal(json.language, locale);
+  assert.equal(json.notes?.length, locale === 'es' ? 3 : undefined);
   for (const key of ['title', 'sources', 'license']) assert.ok(json[key]?.length, key);
   const expected = pages[locale].flatMap(p => p.passages);
   assert.deepEqual(json.passages.map(p => [p.id, p.text]), expected, `${locale} JSON text`);
@@ -68,6 +69,12 @@ for (const locale of ['en', 'es']) {
     let at = 0;
     for (const [id, text] of p.passages) { at = md.indexOf(`\n${text}\n`, at); assert.ok(at > 0, `${url} Markdown ${id}`); }
     assert.ok(md.includes(SITE + url));
+    // Spanish pages say that errors in the source are kept.
+    for (const copy of [html, md]) {
+      assert.equal(copy.includes('contiene erratas'), locale === 'es', `${url} source note`);
+      assert.equal(copy.includes('letras dañadas'), locale === 'es' && p.id === 'am-27');
+      assert.equal(copy.includes('no figuran en esa página'), locale === 'es' && ['article-2', 'article-7'].includes(p.id));
+    }
     if (p.year) assert.ok(html.includes(p.year) && md.includes(p.year));
 
     // Scans: real files with their true shape.

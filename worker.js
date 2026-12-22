@@ -56,12 +56,12 @@ const COPY = {
   es: {
     lang: 'Español',
     title: 'Mensaje no enviado',
-    invalid_input: 'El envío no parece válido. Vuelve atrás y revisa el formulario.',
-    verification_failed: 'No se pudo completar la verificación. Vuelve atrás e inténtalo de nuevo.',
-    upstream_error: 'Algo salió mal de nuestro lado. Inténtalo de nuevo en un momento.',
+    invalid_input: 'El envío no parece válido. Vuelva atrás y revise el formulario.',
+    verification_failed: 'No se pudo completar la verificación. Vuelva atrás e inténtelo de nuevo.',
+    upstream_error: 'Algo salió mal de nuestro lado. Inténtelo de nuevo en un momento.',
     not_configured: 'El formulario de contacto no está disponible temporalmente.',
     back: 'Volver al formulario de contacto',
-    alt: 'O escribe directamente a:'
+    alt: 'O escriba directamente a:'
   }
 };
 

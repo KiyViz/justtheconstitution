@@ -7,7 +7,9 @@ module.exports = {
   "footer.translation_link":  "Translation source",
   "footer.translation":       "The Spanish text is the National Archives translation.",
   "info.translation_archives": "National Archives: Spanish Constitution and amendments",
-  "info.translation_note":   "We corrected broken accents in Amendment XXVII and one word in Article I, Section 8.",
+  "translation.errors":      "The National Archives’ Spanish translation contains errors, such as missing accents. We do not correct them.",
+  "translation.repair":      "In Amendment XXVII we repaired only the letters garbled on the Archives’ web page.",
+  "translation.gaps":        "Three short passages are not on that page and come from an earlier Spanish version: Article II, Section 1, Clause 3, and the two notes that end Article VII.",
   // ── Accessibility ──
   "a11y.skip_to_content":     "Skip to the Constitution",
 
