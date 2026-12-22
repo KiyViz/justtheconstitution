@@ -58,3 +58,16 @@
 
 /es/sitemap.xml
   Cache-Control: public, max-age=3600, must-revalidate
+
+# Machine-readable copies: crawlable, but only the HTML page should rank.
+/en/*.md
+  Cache-Control: public, max-age=3600, must-revalidate
+  X-Robots-Tag: noindex
+
+/es/*.md
+  Cache-Control: public, max-age=3600, must-revalidate
+  X-Robots-Tag: noindex
+
+/:file.json
+  Cache-Control: public, max-age=3600, must-revalidate
+  X-Robots-Tag: noindex

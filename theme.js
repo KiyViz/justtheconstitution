@@ -35,15 +35,18 @@
 
   // Language toggle (info subpage). The main reader wires the globe
   // button in lang.js via the <html data-locales> attributes, but the subpage loads
-  // only this file — so derive the locale from the path and swap just the leading
-  // /en|/es segment, preserving the rest of the path (/info/).
+  // only this file — so derive the locale from the path. Provision pages have a different slug
+  // in each language and name their match in data-alt-href; elsewhere, swap just
+  // the leading /en|/es segment, preserving the rest of the path (/info/).
   const langBtn = document.getElementById('lang-btn');
   if (langBtn) {
     const current = /^\/es(\/|$)/.test(location.pathname) ? 'es' : 'en';
     const next = current === 'es' ? 'en' : 'es';
     const swapLang = () => {
       try { localStorage.setItem('jtc:lang', next); } catch (e) { /* quota/private */ }
-      location.href = location.pathname.replace(/^\/(en|es)/, '/' + next);
+      location.href = langBtn.dataset.altHref
+        ? langBtn.dataset.altHref + location.hash
+        : location.pathname.replace(/^\/(en|es)/, '/' + next);
     };
     langBtn.addEventListener('click', swapLang);
     // Mirror the main reader's Shift+L shortcut, but ignore it while typing.

@@ -17,6 +17,11 @@ shareable, and searchable. No ads. No commentary. No paywall.
   on the parchment.
 - **Line-level deep links** — every paragraph has a stable anchor. Share a
   clause, not a homepage.
+- **A page for each provision** — the Preamble, every article and every amendment,
+  with citations and the original scan, e.g.
+  [14th Amendment](https://justtheconstitution.org/en/amendment-14/). Each has a
+  Markdown copy, and the whole text is available as
+  [JSON](https://justtheconstitution.org/constitution.en.json).
 - **Citation engine** — copy any paragraph as a formatted citation in
   Bluebook, MLA, Chicago, Markdown, or BibTeX. The article, section, and
   clause are identified automatically. On a phone, tap the paragraph.
@@ -76,6 +81,7 @@ government agency.
 ## Regression checks and deployment notes
 
 `npm test` runs the minified build, deterministic-output and citation checks,
+provision-page checks against the source text,
 Markdown/clipboard checks, and 43 isolated contact tests with mocked upstreams.
 `npm run test:browser` additionally uses an externally installed Playwright
 and Edge (`JTC_BROWSER=chrome` selects Chrome; `JTC_TEST=<regex>` runs matching reader tests). Set `NODE_PATH` to the directory

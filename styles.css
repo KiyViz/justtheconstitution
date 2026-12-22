@@ -1735,6 +1735,70 @@ body {
 }
 .page-404__btn:hover { transform: translateY(-1px); opacity: 0.92; }
 
+/* ===== Provision pages (_scripts/provisions.js) ===== */
+.provision {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 56px clamp(20px, 4vw, 48px) 80px;
+  font-family: var(--font-sans);
+}
+.provision a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.provision a:hover { text-decoration-color: currentColor; }
+.provision h1 { margin: 0; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 600; }
+.provision__text h2 { margin: 40px 0 12px; font-size: 18px; line-height: 1.35; font-weight: 600; }
+.provision__sub { margin: 10px 0 0; font-size: 17px; line-height: 1.4; color: var(--ink-soft); }
+.provision__year { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
+.provision__text p:not([class]) {
+  margin: 0 0 18px;
+  font-family: var(--font-body);
+  color: var(--ink);
+  text-wrap: pretty;
+  hyphens: auto;
+  scroll-margin-top: 24px;
+}
+.provision__text > p:not([class]) { margin-top: 28px; }
+.provision__text > p:not([class]) ~ p:not([class]) { margin-top: 0; }
+/* The passage a link points to. */
+.provision__text p:target {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 1px;
+}
+.provision__full { margin: 32px 0 0; font-size: 16px; font-weight: 600; }
+.provision__aside { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.5; }
+.provision__aside h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.provision__aside p { margin: 0; }
+.provision__cites { margin: 0; }
+.provision__cites > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 4px 0; }
+.provision__cites dt { color: var(--ink-soft); }
+.provision__cites dd { margin: 0; user-select: all; }
+.provision figure { margin: 0 0 24px; }
+.provision figure img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.provision figcaption { margin-top: 8px; font-size: 13px; color: var(--ink-soft); }
+.provision__nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 48px; }
+.provision__nav a {
+  flex: 1 1 200px;
+  padding: 12px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.provision__nav a:hover { background: var(--chip-bg); border-color: var(--rule); }
+.provision__nav span { display: block; font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+.provision__next { text-align: right; }
+
+/* Long text: let the footer scroll away instead of covering lines. */
+.provision + .site-footer { position: static; }
+
+/* Links from the reader to a provision's own page: quiet until pointed at. */
+.article-sub a,
+a.amendment__num { color: inherit; text-decoration: none; }
+.article-sub a:hover,
+a.amendment__num:hover { text-decoration: underline; text-underline-offset: 3px; }
+.article-sub a:focus-visible,
+a.amendment__num:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* ===== Info page ===== */
 .info-page {
   max-width: 680px;

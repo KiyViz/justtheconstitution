@@ -345,7 +345,7 @@ async function test(name, run) { if (!only.test(name)) return; await run(); cons
       const page = await phone(`/${locale}/#${id}`);
       const passage = page.locator('#' + id);
       const text = await page.evaluate(id => JTC.passageOf(document.getElementById(id)).getText(), id);
-      const link = `https://justtheconstitution.org/${locale}/#${id}`;
+      const link = `https://justtheconstitution.org/${locale}/${locale === 'en' ? 'article-1' : 'enmienda-14'}/#${id}`;
       await passage.tap({ position: { x: 20, y: 10 } });
       const shown = await page.locator('.passage-bar__cite').textContent();
       if (cite) assert.equal(shown, cite); else assert.ok(shown.includes('XIV'), shown);
@@ -376,7 +376,7 @@ async function test(name, run) { if (!only.test(name)) return; await run(); cons
     await page.locator('#a1-s8-c3').tap({ position: { x: 20, y: 10 } });
     await page.locator('.passage-bar').getByRole('button', { name: 'Share' }).tap();
     const shared = await page.evaluate(() => window.shared[0]);
-    assert.equal(shared.url, 'https://justtheconstitution.org/en/#a1-s8-c3');
+    assert.equal(shared.url, 'https://justtheconstitution.org/en/article-1/#a1-s8-c3');
     assert.ok(shared.text.includes('regulate Commerce') && shared.text.includes('art. I, § 8, cl. 3'), shared.text);
     await close(page);
   });
@@ -510,6 +510,47 @@ async function test(name, run) { if (!only.test(name)) return; await run(); cons
     const help = page.getByRole('button', { name: 'No matches. Try the contents.' });
     await help.click();
     assert.equal(await page.locator('#toc-drawer').evaluate(d => d.classList.contains('is-open') && d.getClientRects().length > 0), true);
+    await close(page);
+  });
+  await test('provision pages: language button, shared links, scans load late, nothing clipped', async () => {
+    const page = await fresh(390);
+    await page.goto(base + '/en/amendment-14/');
+    await page.click('#lang-btn');
+    await page.waitForURL('**/es/enmienda-14/');
+    assert.equal(await page.evaluate(() => localStorage.getItem('jtc:lang')), 'es');
+    await page.goto(base + '/es/articulo-1/#a1-s8-c3');
+    await page.keyboard.press('Shift+L');
+    await page.waitForURL('**/en/article-1/#a1-s8-c3');
+    // Links made by the reader open the same passage on its own page.
+    for (const [locale, id] of [['en', 'preamble'], ['en', 'a1-s8-c3'], ['es', 'a5-s1-c1'], ['es', 'am-1-s1'], ['en', 'am-14-s2']]) {
+      await ready(page, `/${locale}/`);
+      const [url, text] = await page.evaluate(([locale, id]) => {
+        const el = document.getElementById(id);
+        const { source, getText } = JTC.passageOf(el.matches('p') ? el : el.querySelector('p'));
+        return [JTC.cite._urlFor(source, { locale, url: JTC.SITE_URL }), getText()];
+      }, [locale, id]);
+      await page.goto(base + url.replace('https://justtheconstitution.org', ''));
+      const shown = await page.evaluate(() => {
+        const el = location.hash ? document.getElementById(location.hash.slice(1)) : document.querySelector('.provision__text');
+        return { text: el.textContent, top: el.getBoundingClientRect().top };
+      });
+      assert.ok(shown.text.includes(text), url);
+      assert.ok(shown.top >= 0 && shown.top < 400, `${url} at ${shown.top}`);
+    }
+    const scans = [];
+    page.on('request', r => { if (/\/images\//.test(r.url())) scans.push(r.url()); });
+    for (const width of [320, 390, 768, 1024, 1440]) for (const url of ['/en/article-1/', '/es/enmienda-14/', '/es/preambulo/']) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(base + url);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${url} at ${width}`);
+      if (url === '/en/article-1/') assert.deepEqual(scans.splice(0), [], 'scans wait until they are near');
+      scans.length = 0;
+    }
+    await ready(page, '/en/');
+    await page.click('#am-14 .amendment__num');
+    await page.waitForURL('**/en/amendment-14/');
+    await page.click('.provision__full a');
+    await page.waitForURL('**/en/#am-14');
     await close(page);
   });
   await test('EN/ES source text remains readable without JavaScript', async () => {

@@ -1,74 +1,19 @@
 /* ===== justtheconstitution — reader =====
    Hydrates the Constitution text build.js writes into #text-pane. Owns copy buttons, citation
    builders, full-text flatteners, and Markdown export.
-   Depends on: core (el, copyText, showToast, SITE_URL), tweaks (getTweaks),
+   Depends on: core (el, copyText, showToast, SITE_URL), citations (sources), tweaks (getTweaks),
                images (setCurrentPage, openLightbox, manualImageMode write),
                window.CONSTITUTION. */
 (() => {
   const JTC = window.JTC;
   const { el, copyText, showToast, SITE_URL } = JTC;
   const C = window.CONSTITUTION;
+  // What each copy point cites; see "Source-object builders" in citations.js.
+  const { preamble: preambleSrc, signatures: signaturesSrc, article: articleSrc, section: sectionSrc,
+          paragraph: paragraphSrc, amendment: amendmentSrc, amendmentParagraph: amendmentParaSrc } = JTC.sources;
 
   const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   const SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-3a6 6 0 0 1 6-6h8"/><path d="M15 6l4 4-4 4"/></svg>';
-
-  // ── Source-object builders ──
-  // Each in-document copy point is described by a structured `source` object
-  // (see citations.js for the full shape). The citation engine maps that
-  // shape to format-specific output (plain / Bluebook / MLA / Chicago /
-  // Markdown / BibTeX). hasMultipleSections / hasMultipleClauses drive the
-  // legally-accurate Bluebook granularity rule (skip § for single-section
-  // articles, skip cl. for single-paragraph sections).
-  function articleNum(a)  { return parseInt(a.id.split('-')[1], 10);  }
-  function sectionNum(s)  { const m = /-s(\d+)$/.exec(s.id); return m ? parseInt(m[1], 10) : 1; }
-  function amendmentNum(am) { return parseInt(am.id.split('-')[1], 10); }
-
-  function preambleSrc()       { return { kind: "preamble",   anchor: "preamble",   label: JTC.t("section.preamble") }; }
-  function signaturesSrc()     { return { kind: "signatures", anchor: "signatures", label: JTC.t("section.signatures") }; }
-  function articleSrc(a)       { return { kind: "article",    art: articleNum(a), anchor: a.id, label: a.label }; }
-  function sectionSrc(a, s) {
-    return {
-      kind: "section",
-      art: articleNum(a),
-      sec: sectionNum(s),
-      hasMultipleSections: a.sections.length > 1,
-      anchor: s.id,
-      label: a.label + (s.label ? ", " + s.label : "")
-    };
-  }
-  function paragraphSrc(a, s, paraIdx) {
-    return {
-      kind: "clause",
-      art: articleNum(a),
-      sec: sectionNum(s),
-      cl: paraIdx + 1,
-      hasMultipleSections: a.sections.length > 1,
-      hasMultipleClauses: s.paragraphs.length > 1,
-      anchor: `${s.id}-c${paraIdx + 1}`,
-      label: `${a.label}${s.label ? ", " + s.label : ""}, ${JTC.t("prefix.paragraph")} ${paraIdx + 1}`
-    };
-  }
-  function amendmentSrc(am) {
-    return {
-      kind: "amendment",
-      am: amendmentNum(am),
-      totalParas: am.paragraphs.length,
-      anchor: am.id,
-      label: `${JTC.t("prefix.amendment")} ${am.num}`
-    };
-  }
-  function amendmentParaSrc(am, paraIdx) {
-    return {
-      kind: "amendment-section",
-      am: amendmentNum(am),
-      para: paraIdx + 1,
-      totalParas: am.paragraphs.length,
-      anchor: `${am.id}-s${paraIdx + 1}`,
-      // Most amendments are one unnumbered paragraph; only the rest have sections.
-      label: `${JTC.t("prefix.amendment")} ${am.num}`
-        + (am.paragraphs.length > 1 ? `, ${JTC.t("prefix.section")} ${paraIdx + 1}` : "")
-    };
-  }
 
   // ── Format dispatcher ──
   // Plain mode (and signatures, which have no clean citation convention)

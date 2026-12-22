@@ -16,7 +16,7 @@ for (const locale of ['en', 'es']) {
   assert.ok(!fs.existsSync(`${locale}/for-educators`), `${locale} educators page is gone`);
   assert.doesNotMatch(html, /for-educators/);
   for (const slash of ['', '/']) assert.match(read('_redirects'), new RegExp(`^/${locale}/for-educators${slash} /${locale}/ 301\\r?$`, 'm'));
-  assert.equal((read(`${locale}/sitemap.xml`).match(/<url>/g)||[]).length, 2);
+  assert.equal((read(`${locale}/sitemap.xml`).match(/<url>/g)||[]).length, 37);
   assert.doesNotMatch(read(`${locale}/sitemap.xml`), /<lastmod>|<loc>[^<]*#/);
   const runtime = read(`${locale}/strings.min.js`);
   const hash = crypto.createHash('md5').update(runtime).digest('hex').slice(0,8);
@@ -86,7 +86,9 @@ assert.equal(es.amendments[26].paragraphs[0], 'Ninguna ley que varíe la remuner
 assert.doesNotMatch(read('data/constitution.es.js'), /ascertained|nuestros Posteridad|uno tercio/);
 for (const asset of ['styles.min.css', 'theme.min.js', 'assets/favicon-we.svg']) assert.ok(read('404.html').includes(`"/${asset}?v=`));
 assert.doesNotMatch(read('sitemap.xml'), /lastmod/);
-const outputs = ['index.html','404.html','sitemap.xml','styles.min.css','theme.min.js','reader.bundle.min.js', ...['en','es'].flatMap(l => [`${l}/index.html`,`${l}/info/index.html`,`${l}/strings.min.js`,`data/structure.${l}.min.js`,`${l}/sitemap.xml`])];
+const outputs = ['index.html','404.html','sitemap.xml','styles.min.css','theme.min.js','reader.bundle.min.js', ...['en','es'].flatMap(l => [`${l}/index.html`,`${l}/info/index.html`,`${l}/strings.min.js`,`data/structure.${l}.min.js`,`${l}/sitemap.xml`,`constitution.${l}.json`,
+  ...fs.readdirSync(l).filter(f => f.endsWith('.md')).flatMap(f => [`${l}/${f}`, `${l}/${f.slice(0, -3)}/index.html`])])];
+assert.equal(outputs.length, 6 + 2 * (6 + 70));
 const before = outputs.map(read);
 // A different calendar day must not alter sitemaps or any other generated output.
 execFileSync(process.execPath, ['-e', "const D=Date;global.Date=class extends D{constructor(...a){super(...(a.length?a:['2030-01-01T00:00:00Z']))}};require('./build.js')"], {stdio:'pipe'});
