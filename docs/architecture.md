@@ -91,10 +91,11 @@ bundle. `app.js` is the orchestrator. By area:
 | `core.js` | Shared utilities. |
 | `theme.js` | Theme + mode toggles (`data-theme`, `data-mode`). |
 | `tweaks.js` | Settings ("tweaks") panel. |
-| `progress.js` | Reading progress bar, chapter ticks, labels. |
-| `nav.js` | Navigation / table of contents. |
-| `search.js` | In-page search. |
-| `share.js` | Share popover. |
+| `progress.js` | Reading progress bar, chapter ticks, labels, saved reading position and the resume notice. |
+| `nav.js` | Table of contents and the share popover. |
+| `passage.js` | Touch screens: tap a paragraph for the copy / cite / link / share bar. |
+| `search.js` | In-page search (`/`). Ctrl/Cmd+F stays with the browser. |
+| `share.js` | Builds what each share target receives. |
 | `reader.js` | Reader mode. |
 | `images.js` | Parchment image pane. |
 | `lang.js` | Locale switching. |

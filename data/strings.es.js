@@ -76,12 +76,23 @@ module.exports = {
   "toast.copy_failed":        "Error al copiar",
   "toast.link_copied":        "Enlace copiado",
 
+  // ── Barra del pasaje (pantallas táctiles) ──
+  "passage.hint":             "Toque cualquier párrafo para copiarlo, citarlo o compartirlo.",
+  "passage.copy":             "Copiar texto",
+  "passage.cite":             "Copiar cita",
+  "passage.aria":             "Pasaje seleccionado",
+  "passage.close":            "Cerrar",
+
+  // ── Aviso de lectura reanudada ──
+  "resume.notice":            "Continúa en {label}",
+  "resume.top":               "Empezar desde el principio",
+
   // ── Botones del encabezado ──
   "btn.contents":             "Contenido",
   "btn.contents_aria":        "Abrir tabla de contenido",
   "btn.contents_title":       "Contenido (Shift+M)",
   "btn.search_aria":          "Buscar en el documento",
-  "btn.search_title":         "Buscar (Ctrl/Cmd+F o /)",
+  "btn.search_title":         "Buscar (/)",
   "btn.search_label":         "Buscar",
   "btn.share":                "Compartir",
   "btn.share_aria":           "Compartir",
@@ -225,18 +236,12 @@ module.exports = {
   "share.email":              "Correo electrónico",
   "share.more":               "Más\u2026",
   "share.x":                  "X",
-  "share.instagram":          "Instagram",
-  "share.tiktok":             "TikTok",
-  "share.facebook":           "Facebook",
-  "share.linkedin":           "LinkedIn",
   "share.reddit":             "Reddit",
   "share.email_subject_default": "La Constitución, línea por línea",
   "share.email_body_prefix":  "Una edición web limpia y gratuita de la Constitución de EE. UU. Cite cualquier línea, comparta cualquier cláusula, busque el texto completo. ",
   "share.page_tweet_text":    "Lea la Constitución de EE. UU. en línea — cada cláusula, a un enlace de distancia.",
   "share.page_native_title":  "Solo la Constitución — lea, cite y comparta la Constitución de EE. UU. línea por línea.",
   "share.toast_default":      "Enlace copiado",
-  "share.toast_paste_instagram": "Texto y enlace copiados — pega en Instagram",
-  "share.toast_paste_tiktok": "Texto y enlace copiados — pega en TikTok",
 
   // ── Descarga ──
   "download.heading":         "Llévalo contigo.",
@@ -331,7 +336,8 @@ module.exports = {
   "info.contact_alt":         "O escribe directamente a: feedback@justtheconstitution.org",
 
   // ── Selector de idioma ──
-  "lang.button_aria":         "Cambiar idioma",
+  "lang.other_name":          "English",
+  "lang.other_code":          "en",
   "lang.button_title":        "Idioma (Shift+L)",
 
   // ── Schema.org ──

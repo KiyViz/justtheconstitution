@@ -44,10 +44,11 @@
       acceptNode(node) {
         if (!node.nodeValue) return NodeFilter.FILTER_REJECT;
         // Skip text inside <mark>, <script>, <style>, <button> (copy-btn labels etc.)
+        // and the touch hint, which is not part of the document.
         let p = node.parentElement;
         while (p && p !== pane) {
           const tag = p.tagName;
-          if (tag === 'MARK' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'BUTTON') {
+          if (tag === 'MARK' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'BUTTON' || p.classList.contains('passage-hint')) {
             return NodeFilter.FILTER_REJECT;
           }
           p = p.parentElement;
@@ -234,13 +235,8 @@
     document.getElementById('search-close').addEventListener('click', close);
     if (JTC.registerTool) JTC.registerTool('search', close);
 
-    // Global Ctrl/Cmd+F — intercept native find so users get the
-    // in-document highlight/counter instead.
     document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
-        e.preventDefault();
-        open();
-      } else if (e.key === 'Escape' && bar && !bar.hidden) {
+      if (e.key === 'Escape' && bar && !bar.hidden) {
         e.preventDefault();
         close();
       }

@@ -188,13 +188,50 @@
   }
   function getSavedPassage() {
     const saved = JTC.storage.readJSON('jtc:readingPosition');
-    if (!saved || saved.version !== 1 || typeof saved.id !== 'string') return null;
+    if (!saved || saved.version !== 1 || typeof saved.id !== 'string' || saved.id === 'preamble') return null;
     return passages.some(p => p.id === saved.id) ? saved.id : null;
   }
+  // Someone still at the preamble has read nothing yet: start them at the title.
   function saveReadingPosition() {
     if (!JTC.readerReady || JTC.suppressHashSync) return;
-    JTC.storage.setItem('jtc:readingPosition', JSON.stringify({ version: 1, id: JTC.currentPassage || getReadingPassage() }));
+    const id = JTC.currentPassage || getReadingPassage();
+    if (id === 'preamble') JTC.storage.removeItem('jtc:readingPosition');
+    else JTC.storage.setItem('jtc:readingPosition', JSON.stringify({ version: 1, id }));
   }
+
+  // ---- Resume notice ----
+  // Tells a returning reader why the page did not open at the top. Stays until
+  // dismissed or until they scroll one screen away from the restored passage.
+  function showResumeNotice(id) {
+    const target = document.getElementById(id);
+    const status = el("span", { class: "resume-bar__text", role: "status" });
+    const closeBtn = el("button", { class: "resume-bar__close", type: "button", "aria-label": JTC.t("passage.close"), onClick: () => dismiss() });
+    closeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    const bar = el("div", { class: "resume-bar" }, [
+      status,
+      el("button", { class: "resume-bar__top", type: "button", onClick: () => {
+        dismiss();
+        JTC.currentPassage = 'preamble';
+        JTC.storage.removeItem('jtc:readingPosition');
+        history.replaceState(null, '', location.pathname + location.search);
+        JTC.scrollToPosition(0);
+      } }, JTC.t("resume.top")),
+      closeBtn
+    ]);
+    // Measured from the passage, so a resize that re-anchors it doesn't count.
+    const startTop = target.getBoundingClientRect().top;
+    const onScroll = () => {
+      if (Math.abs(target.getBoundingClientRect().top - startTop) > window.innerHeight) dismiss();
+    };
+    function dismiss() {
+      window.removeEventListener('scroll', onScroll);
+      bar.remove();
+    }
+    document.body.appendChild(bar);
+    status.textContent = JTC.t("resume.notice").replace("{label}", JTC.passageLabel(id));
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
   function initHashSync() {
     passages = Array.from(document.querySelectorAll('#text-pane .anchor, #text-pane p[id]'));
     let timer;
@@ -204,7 +241,9 @@
         if (!JTC.readerReady || JTC.suppressHashSync) return;
         const id = getReadingPassage();
         JTC.currentPassage = id;
-        if (`#${id}` !== location.hash) history.replaceState(null, '', `#${id}`);
+        // No hash at the very top, so reloading there opens at the title.
+        const hash = window.scrollY > 0 ? `#${id}` : '';
+        if (hash !== location.hash) history.replaceState(null, '', hash || location.pathname + location.search);
         saveReadingPosition();
       }, 150);
     }, { passive: true });
@@ -219,4 +258,5 @@
   JTC.getReadingPassage = getReadingPassage;
   JTC.getSavedPassage = getSavedPassage;
   JTC.saveReadingPosition = saveReadingPosition;
+  JTC.showResumeNotice = showResumeNotice;
 })();

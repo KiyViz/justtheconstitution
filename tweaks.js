@@ -285,36 +285,29 @@
     body.innerHTML = "";
 
     // Above-the-fold layout:
-    //   0. Tools     (lang / reader / mode icons — mirrors the desktop header
-    //                 icons that get hidden on mobile)
+    //   0. Tools     (share / reader / mode, phones only: the header has no
+    //                 room for them there)
     //   1. Mode      (Light / Dark / OLED)
     //   2. Color     (3 Aa swatches; theme name appears in the row caption)
     //   3. Text size (3 size swatches; precise slider lives in Advanced)
     //   4. Copy      (With citation / Plain text — applies to all in-doc
     //                 copy buttons, not the share-popover Copy Link)
 
-    // Tools — icon buttons for the same actions as the desktop header
-    // (language switcher, reader-mode toggle, mode toggle). On mobile the
-    // header strips these out for space; the Tools row keeps them reachable.
+    // Tools — the header actions that phones have no room for.
     const toolsRow = el("div", { class: "tweak-row tools-row" });
     toolsRow.appendChild(el("label", {}, JTC.t("settings.tools")));
     const toolsBar = el("div", { class: "tools-bar" });
 
-    // Each Tools button is icon-only by default; the label slides in on
-    // hover/focus, mirroring the desktop language switcher's behavior.
-
-    // Language switcher — delegate to the existing #lang-btn so the locale
-    // logic in lang.js stays single-source.
-    const langBtn = el("button", {
+    // Page-level share. Stop the click here: it would bubble to the document
+    // handler that closes the popover it just opened.
+    const shareBtn = el("button", {
       class: "tools-btn",
-      id: "tools-lang-btn",
+      id: "tools-share-btn",
       type: "button",
-      "aria-label": JTC.t("lang.button_aria"),
-      title: JTC.t("lang.button_title"),
-      onClick: () => { const b = document.getElementById("lang-btn"); if (b) b.click(); }
+      onClick: (e) => { e.stopPropagation(); JTC.openShareFor(null, null, document.getElementById("tweaks-btn")); }
     });
-    langBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/></svg><span class="tools-btn__label">' + JTC.t("lang.button_title") + '</span>';
-    toolsBar.appendChild(langBtn);
+    shareBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-3a6 6 0 0 1 6-6h8"/><path d="M15 6l4 4-4 4"/></svg><span>' + JTC.t("btn.share") + '</span>';
+    toolsBar.appendChild(shareBtn);
 
     // Reader-mode toggle.
     const readerBtn = el("button", {
@@ -325,7 +318,7 @@
       title: JTC.t("btn.reader_title"),
       onClick: () => JTC.toggleReader && JTC.toggleReader()
     });
-    readerBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="tools-btn__label">' + JTC.t("btn.reader_title") + '</span>';
+    readerBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>' + JTC.t("btn.reader_label") + '</span>';
     toolsBar.appendChild(readerBtn);
 
     // Mode (Light → Dark → OLED) cycle. applyTweaks keeps #tools-mode-icon
@@ -338,7 +331,7 @@
       title: JTC.t("btn.mode_title"),
       onClick: () => JTC.toggleMode && JTC.toggleMode()
     });
-    modeCycle.innerHTML = '<svg id="tools-mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg><span class="tools-btn__label">' + JTC.t("btn.mode_title") + '</span>';
+    modeCycle.innerHTML = '<svg id="tools-mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg><span>' + JTC.t("btn.mode_label") + '</span>';
     toolsBar.appendChild(modeCycle);
 
     toolsRow.appendChild(toolsBar);

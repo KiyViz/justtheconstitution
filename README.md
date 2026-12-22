@@ -19,7 +19,7 @@ shareable, and searchable. No ads. No commentary. No paywall.
   clause, not a homepage.
 - **Citation engine** — copy any paragraph as a formatted citation in
   Bluebook, MLA, Chicago, Markdown, or BibTeX. The article, section, and
-  clause are identified automatically.
+  clause are identified automatically. On a phone, tap the paragraph.
 - **Original parchment, side by side** — high-resolution National Archives
   facsimiles paired with the text.
 - **English and Spanish** — matching document structure, validated at build time.
@@ -76,7 +76,7 @@ government agency.
 `npm test` runs the minified build, deterministic-output and citation checks,
 Markdown/clipboard checks, and 43 isolated contact tests with mocked upstreams.
 `npm run test:browser` additionally uses an externally installed Playwright
-and Edge (`JTC_BROWSER=chrome` selects Chrome). Set `NODE_PATH` to the directory
+and Edge (`JTC_BROWSER=chrome` selects Chrome; `JTC_TEST=<regex>` runs matching reader tests). Set `NODE_PATH` to the directory
 containing Playwright if it is not on the usual module path. The browser checks
 serve local files and submit no real contact messages. GitHub Actions runs both
 suites on every pull request and on pushes to `main`.

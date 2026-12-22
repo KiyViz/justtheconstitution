@@ -80,12 +80,23 @@ module.exports = {
   "toast.copy_failed":        "Copy failed",
   "toast.link_copied":        "Link copied",
 
+  // ── Passage bar (touch screens) ──
+  "passage.hint":             "Tap any paragraph to copy, cite or share it.",
+  "passage.copy":             "Copy text",
+  "passage.cite":             "Copy citation",
+  "passage.aria":             "Selected passage",
+  "passage.close":            "Close",
+
+  // ── Resume notice ──
+  "resume.notice":            "Resumed at {label}",
+  "resume.top":               "Start from the top",
+
   // ── Header buttons ──
   "btn.contents":             "Contents",
   "btn.contents_aria":        "Open table of contents",
   "btn.contents_title":       "Contents (Shift+M)",
   "btn.search_aria":          "Search the document",
-  "btn.search_title":         "Search (Ctrl/Cmd+F or /)",
+  "btn.search_title":         "Search (/)",
   "btn.search_label":         "Search",
   "btn.share":                "Share",
   "btn.share_aria":           "Share",
@@ -230,18 +241,12 @@ module.exports = {
   "share.email":              "Email",
   "share.more":               "More\u2026",
   "share.x":                  "X",
-  "share.instagram":          "Instagram",
-  "share.tiktok":             "TikTok",
-  "share.facebook":           "Facebook",
-  "share.linkedin":           "LinkedIn",
   "share.reddit":             "Reddit",
   "share.email_subject_default": "The Constitution, line-by-line",
   "share.email_body_prefix":  "A clean, free web edition of the U.S. Constitution. Cite any line, share any clause, search the full text. ",
   "share.page_tweet_text":    "Read the U.S. Constitution online — every clause, one link away.",
   "share.page_native_title":  "Just the Constitution — read, cite, and share the U.S. Constitution line-by-line.",
   "share.toast_default":      "Link copied",
-  "share.toast_paste_instagram": "Caption + link copied — paste into Instagram",
-  "share.toast_paste_tiktok": "Caption + link copied — paste into TikTok",
 
   // ── Download CTA ──
   "download.heading":         "Take it with you.",
@@ -336,7 +341,8 @@ module.exports = {
   "info.contact_alt":         "Or email directly: feedback@justtheconstitution.org",
 
   // ── Language switcher ──
-  "lang.button_aria":         "Change language",
+  "lang.other_name":          "Español",
+  "lang.other_code":          "es",
   "lang.button_title":        "Language (Shift+L)",
 
   // ── Schema.org ──

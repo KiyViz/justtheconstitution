@@ -39,11 +39,8 @@
   // /en|/es segment, preserving the rest of the path (/info/).
   const langBtn = document.getElementById('lang-btn');
   if (langBtn) {
-    const NAMES = { en: 'English', es: 'Español' };
     const current = /^\/es(\/|$)/.test(location.pathname) ? 'es' : 'en';
     const next = current === 'es' ? 'en' : 'es';
-    const langLabel = document.getElementById('lang-label');
-    if (langLabel) langLabel.textContent = NAMES[current] + ' (Shift+L)';
     const swapLang = () => {
       try { localStorage.setItem('jtc:lang', next); } catch (e) { /* quota/private */ }
       location.href = location.pathname.replace(/^\/(en|es)/, '/' + next);

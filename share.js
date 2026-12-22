@@ -91,11 +91,6 @@
           title: emailSubject
         };
       }
-      // Instagram and TikTok are clipboard-only — give them the same
-      // tweet-style text + URL so the user can paste it into the app.
-      if (platform === "instagram" || platform === "tiktok") {
-        return { text: `${tweetText} ${url}`, url, title: nativeTitle };
-      }
       if (platform === "native")  return { text: nativeTitle, url, title: nativeTitle };
       return { text: tweetText, url, title: nativeTitle };
     }
@@ -110,14 +105,6 @@
         const body = truncateQuote(q, suffix, BUDGET.x);
         return { text: body + suffix, url, title: cite };
       }
-      case "instagram":
-      case "tiktok": {
-        // Clipboard-only — paste into the app's composer. Use the same
-        // x-style body+citation so quotes hit a sensible length.
-        const suffix = ` — ${cite} ${url}`;
-        const body = truncateQuote(q, suffix, BUDGET.x);
-        return { text: body + suffix, url, title: cite };
-      }
       case "reddit": {
         // Reddit titles cap at 300 chars. Use citation + a quote teaser.
         const teaser = q.length > 180 ? q.slice(0, 177).trimEnd() + "…" : q;
@@ -127,13 +114,6 @@
       case "email": {
         const body = `“${q}”\n\n— ${cite}\n${url}`;
         return { text: body, url, title: cite };
-      }
-      case "linkedin":
-      case "facebook": {
-        // LinkedIn's share-offsite intent ignores prefilled text; Facebook
-        // removed the `quote=` parameter in 2017. Both unfurl from the
-        // destination's OG tags — URL-only is honest.
-        return { text: "", url, title: cite };
       }
       case "native": {
         // navigator.share — let the OS app decide formatting.

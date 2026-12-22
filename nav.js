@@ -84,30 +84,18 @@
   // reader.js when the user clicks a per-passage share button.
   //
   // SOCIAL_INTENTS builders receive an opts bag with already-encoded
-  // params. Instagram and TikTok have no web share intent — handled
-  // separately as copy-to-clipboard with a "paste into ..." toast.
+  // params.
   const SOCIAL_INTENTS = {
-    x:        ({ u, t }) => `https://twitter.com/intent/tweet?url=${u}&text=${t}`,
-    facebook: ({ u })    => `https://www.facebook.com/sharer/sharer.php?u=${u}`,
-    linkedin: ({ u })    => `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
-    reddit:   ({ u, t }) => `https://www.reddit.com/submit?url=${u}&title=${t}`
-  };
-
-  // Apps without a public web share intent — Instagram and TikTok both
-  // require the user to paste content inside their composer. We copy the
-  // share text + URL to the clipboard and tell the user which app to
-  // open. "More" (Web Share API) is the better path on mobile devices
-  // that have the app installed; this is the desktop fallback.
-  const CLIPBOARD_ONLY = {
-    instagram: "share.toast_paste_instagram",
-    tiktok:    "share.toast_paste_tiktok"
+    x:      ({ u, t }) => `https://twitter.com/intent/tweet?url=${u}&text=${t}`,
+    reddit: ({ u, t }) => `https://www.reddit.com/submit?url=${u}&title=${t}`
   };
 
   // Position the popover near `trigger`. Falls back to the header-default
   // position if no trigger is provided. The popover is `position: fixed`;
   // we set inline top/left and clear `right` so JS positioning wins.
   function positionPopover(pop, trigger) {
-    if (!trigger) {
+    // A hidden trigger (Shift+S on a phone) has no position to anchor to.
+    if (!trigger || !trigger.getClientRects().length) {
       pop.style.top = "";
       pop.style.left = "";
       pop.style.right = "";
@@ -122,6 +110,8 @@
     let top = rect.bottom + gap;
     let left = rect.right - popW;
     if (top + popH > vh - 8) top = Math.max(8, rect.top - popH - gap);
+    // The trigger can sit outside the viewport on a long passage.
+    top = Math.max(8, Math.min(top, vh - popH - 8));
     if (left < 8) left = 8;
     if (left + popW > vw - 8) left = vw - popW - 8;
     pop.style.top = top + "px";
@@ -132,14 +122,17 @@
   // Open the popover with a specific context. context = { source, text,
   // url, title } where source is null for page-level share. reader.js
   // calls this via JTC.openShareFor for per-passage triggers.
+  // returnEl takes focus on close when the trigger itself is gone by then.
   let _activeTrigger = null;
-  function openShareFor(context, triggerEl) {
+  let _returnTo = null;
+  function openShareFor(context, triggerEl, returnEl) {
     const pop = document.getElementById("share-pop");
     if (!pop) return;
     if (JTC.openTool) JTC.openTool('share');
     pop._context = context || null;
     if (_activeTrigger) _activeTrigger.setAttribute('aria-expanded', 'false');
     _activeTrigger = triggerEl || null;
+    _returnTo = returnEl || _activeTrigger;
     if (_activeTrigger) {
       _activeTrigger.setAttribute('aria-controls', 'share-pop');
       _activeTrigger.setAttribute('aria-expanded', 'true');
@@ -174,7 +167,7 @@
       pop.hidden = true;
       pop._context = null;
       _activeTrigger = null;
-      if (returnToTrigger) JTC.returnFocus(trigger);
+      if (returnToTrigger) JTC.returnFocus(_returnTo);
     };
     if (JTC.registerTool) JTC.registerTool('share', closePop);
 
@@ -223,10 +216,6 @@
       if (action === "copy") {
         const ok = await copyText(payload.text || payload.url);
         showToast(ok ? JTC.t("toast.link_copied") : JTC.t("toast.copy_failed"));
-      } else if (CLIPBOARD_ONLY[action]) {
-        // Instagram / TikTok — copy and show a "paste into X" toast.
-        const ok = await copyText(payload.text || payload.url);
-        showToast(ok ? JTC.t(CLIPBOARD_ONLY[action]) : JTC.t("toast.copy_failed"));
       } else if (action === "email") {
         const subject = encodeURIComponent(payload.title || "");
         const body = encodeURIComponent(payload.text || "");
