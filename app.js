@@ -98,9 +98,6 @@
         requestAnimationFrame(() => {
           updateProgress();
           updateActive();
-          const pct = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight;
-          if (pct > 0.5) JTC.trackEvent('scroll_depth_50');
-          if (pct > 0.95) JTC.trackEvent('scroll_depth_100');
           ticking = false;
         });
         ticking = true;
@@ -172,7 +169,7 @@
   }
 
   // Centralized keyboard shortcuts. Each fires the click on the corresponding
-  // header button so the existing handlers (state, telemetry, focus mgmt) run
+  // header button so the existing handlers (state, focus mgmt) run
   // exactly as if the user had clicked. Ctrl/Cmd+F is handled separately in
   // search.js — it's an older binding that fires even from inside inputs.
   //
