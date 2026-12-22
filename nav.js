@@ -204,7 +204,6 @@
       const action = row.dataset.action;
       const ctx = pop._context;
       const source = ctx ? ctx.source : null;
-      const kind = source && source.kind ? source.kind : "page";
       const locale = document.documentElement.dataset.currentLocale
                   || document.documentElement.lang || "en";
       const opts = {
@@ -215,7 +214,6 @@
       };
       const passage = ctx ? ctx.text : "";
       const payload = JTC.buildSharePayload(source, passage, action, opts);
-      JTC.trackEvent(`share:${action}:${kind}`, { dedupe: false });
 
       // Close immediately so the tap registers visibly and the toast for
       // "copy" isn't competing with an open menu for attention. Anything

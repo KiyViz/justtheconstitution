@@ -88,9 +88,24 @@ function parseBlocks(css) {
   return blocks;
 }
 
+// Google serves a variable font as one file repeated for every weight. Collapse
+// those rules into one with a weight range, so the browser downloads it once.
+function mergeVariable(blocks) {
+  const bySrc = new Map();
+  for (const b of blocks) {
+    const seen = bySrc.get(b.src);
+    if (seen) seen.weights.push(Number(b.weight));
+    else bySrc.set(b.src, { ...b, weights: [Number(b.weight)] });
+  }
+  return [...bySrc.values()].map(({ weights, ...b }) => weights.length === 1 ? b : {
+    ...b, variable: true, weight: `${Math.min(...weights)} ${Math.max(...weights)}`
+  });
+}
+
 function localName(b) {
-  // e.g. inter-tight-400-normal-latin.woff2
+  // e.g. courier-prime-400-normal-latin.woff2, public-sans-variable-latin.woff2
   const styleSuffix = b.style === 'italic' ? 'italic' : 'normal';
+  if (b.variable) return `${slug(b.family)}-variable${b.style === 'italic' ? '-italic' : ''}-${b.subset}.woff2`;
   return `${slug(b.family)}-${b.weight}-${styleSuffix}-${b.subset}.woff2`;
 }
 
@@ -120,7 +135,7 @@ function buildCss(blocks) {
   const allBlocks = parseBlocks(css);
   console.log(`Parsed ${allBlocks.length} @font-face blocks total`);
 
-  const kept = allBlocks.filter((b) => KEEP_SUBSETS.has(b.subset));
+  const kept = mergeVariable(allBlocks.filter((b) => KEEP_SUBSETS.has(b.subset)));
   console.log(`Keeping ${kept.length} blocks (subsets: ${[...KEEP_SUBSETS].join(', ')})`);
 
   if (!fs.existsSync(fontsDir)) fs.mkdirSync(fontsDir, { recursive: true });

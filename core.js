@@ -128,18 +128,6 @@
     };
   }
 
-  const tracked = {};
-  function trackEvent(name, opts) {
-    const dedupe = !opts || opts.dedupe !== false;
-    if (dedupe) {
-      if (tracked[name]) return;
-      tracked[name] = true;
-    }
-    if (typeof performance !== 'undefined' && performance.mark) {
-      performance.mark('jtc:' + name);
-    }
-  }
-
   // Tool mutual-exclusion coordinator. Each top-level panel (search,
   // drawer, share, settings) registers its own close fn at init time;
   // opening any one panel closes every other registered one. This keeps
@@ -163,7 +151,6 @@
   JTC.returnFocus = returnFocus;
   JTC.readerReady = false;
   JTC.trapFocus = trapFocus;
-  JTC.trackEvent = trackEvent;
   JTC.registerTool = registerTool;
   JTC.openTool = openTool;
   JTC.SITE_URL = "https://justtheconstitution.org";

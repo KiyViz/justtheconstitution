@@ -1,5 +1,5 @@
 /* ===== justtheconstitution — app =====
-   Thin orchestrator. Renders everything in the right order, wires up the
+   Thin orchestrator. Sets everything up in the right order, wires up the
    header-bar buttons and scroll handler, then delegates. All behavior lives
    in the other JTC modules.
    Depends on: every other JTC module having loaded first. */
@@ -8,7 +8,7 @@
   // Capture before rendering, observers, or browser scroll restoration run.
   const incomingHash = location.hash;
   const {
-    renderText, renderToc, renderProgress, renderTweaks,
+    hydrateText, renderToc, renderProgress, renderTweaks,
     updateProgress, updateActive, applyTweaks, initHashSync,
     initImagePane, initLightbox,
     openDrawer, closeDrawer, initShare,
@@ -17,7 +17,7 @@
   } = JTC;
 
   function init() {
-    renderText();
+    hydrateText();
     document.querySelectorAll(".toc.toc--inline").forEach(t => renderToc(t));
     renderProgress();
     renderTweaks();
@@ -98,9 +98,6 @@
         requestAnimationFrame(() => {
           updateProgress();
           updateActive();
-          const pct = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight;
-          if (pct > 0.5) JTC.trackEvent('scroll_depth_50');
-          if (pct > 0.95) JTC.trackEvent('scroll_depth_100');
           ticking = false;
         });
         ticking = true;
@@ -172,7 +169,7 @@
   }
 
   // Centralized keyboard shortcuts. Each fires the click on the corresponding
-  // header button so the existing handlers (state, telemetry, focus mgmt) run
+  // header button so the existing handlers (state, focus mgmt) run
   // exactly as if the user had clicked. Ctrl/Cmd+F is handled separately in
   // search.js — it's an older binding that fires even from inside inputs.
   //

@@ -4,8 +4,8 @@
    data/strings.{locale}.js, emits per-locale HTML + sitemap + a tiny
    runtime strings file into {locale}/index.html.
 
-   Zero runtime dependencies. Node stdlib only.
-   Run: node build.js
+   Zero runtime dependencies. esbuild is the only build dependency.
+   Run: npm install, then node build.js
    Must be idempotent: two runs produce byte-identical output.
 */
 'use strict';
@@ -16,7 +16,11 @@ const crypto = require('crypto');
 const vm = require('vm');
 
 let esbuild;
-try { esbuild = require('esbuild'); } catch (e) { /* optional: skip minification if not installed */ }
+try {
+  esbuild = require('esbuild');
+} catch (e) {
+  throw new Error('esbuild is not installed. Run npm install, then build again.', { cause: e });
+}
 
 const ROOT = __dirname;
 const SITE_URL = 'https://justtheconstitution.org/';
@@ -25,20 +29,6 @@ const MARKER = '<!-- BUILD:CONTENT -->';
 const SCRIPTS_MARKER = '<!-- BUILD:SCRIPTS -->';
 const HEAD_MARK_START = '<!-- BUILD:HEAD-START -->';
 const HEAD_MARK_END = '<!-- BUILD:HEAD-END -->';
-const ANALYTICS_MARKER = '<!-- BUILD:ANALYTICS -->';
-
-// Cloudflare Web Analytics beacon. Cookie-free, no PII, fires once per page
-// load. Token is supplied via the CF_BEACON_TOKEN env var so it can be set in
-// Cloudflare Pages → Settings → Environment Variables without committing to
-// the repo. Locally / on forks without a token, render a visible HTML comment
-// instead of an inert script so the privacy posture stays auditable.
-function renderAnalyticsBeacon() {
-  const token = process.env.CF_BEACON_TOKEN;
-  if (token && /^[a-f0-9]{32}$/i.test(token)) {
-    return `  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${token}","spa":false}'></script>`;
-  }
-  return `  <!-- Cloudflare Web Analytics: set CF_BEACON_TOKEN (32-char hex) in Cloudflare Pages → Settings → Environment Variables to enable. See https://developers.cloudflare.com/web-analytics/ -->`;
-}
 
 // ── Locale configuration ──
 const LOCALES = {
@@ -360,8 +350,7 @@ const CLIENT_KEYS = [
   'share.page_tweet_text', 'share.page_native_title',
   'share.title',
   'share.toast_paste_instagram', 'share.toast_paste_tiktok',
-  'download.button', 'download.filename', 'download.heading',
-  'download.description', 'download.hint',
+  'download.button', 'download.filename',
   'md.source_footer', 'doc.title', 'doc.tag',
   'progress.preamble', 'progress.preamble_short',
   'progress.signatures', 'progress.signatures_short',
@@ -400,28 +389,57 @@ function fileHash(filePath) {
   return crypto.createHash('md5').update(content).digest('hex').slice(0, 8);
 }
 
-function renderScripts(locale, config) {
-  // Helper: append ?v=hash to a root-relative script path
-  function src(relPath) {
-    const absPath = path.join(ROOT, relPath.replace(/^\.\.\//, ''));
-    const hash = fileHash(absPath);
-    return `${relPath}?v=${hash}`;
+// Reader modules in load order. Each is a self-contained IIFE that shares
+// state through window.JTC, so joining them in order is a safe bundle.
+const READER_MODULES = [
+  'core.js', 'citations.js', 'share.js', 'tweaks.js', 'images.js', 'reader.js',
+  'progress.js', 'nav.js', 'search.js', 'lang.js', 'app.js'
+];
+
+// Minify source text, write it, and return its root-relative URL. The hash
+// covers the minified file, so any change to the shipped bytes changes the URL.
+// Cache-Control is immutable: a stale hash would pin old code in browsers.
+function writeMinified(outFile, source, loader = 'js') {
+  const { code } = esbuild.transformSync(source, { minify: true, loader });
+  fs.writeFileSync(path.join(ROOT, outFile), code);
+  console.log(`  wrote ${outFile} (${Buffer.byteLength(code, 'utf8')} bytes)`);
+  return `${outFile}?v=${fileHash(path.join(ROOT, outFile))}`;
+}
+
+// The page already contains every passage, so the data file carries only what
+// surrounds them: IDs, labels, headings, pages, years, signatures and paragraph
+// counts. fillText() in reader.js puts the passages back from the page.
+function renderStructure(C) {
+  const count = part => ({ ...part, paragraphs: part.paragraphs.length });
+  const { text, ...preamble } = C.preamble;
+  return `window.CONSTITUTION=${JSON.stringify({
+    ...C,
+    preamble,
+    articles: C.articles.map(a => ({ ...a, sections: a.sections.map(count) })),
+    amendments: C.amendments.map(count)
+  })};`;
+}
+
+function buildAssets() {
+  const source = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const data = {};
+  for (const [locale, config] of Object.entries(LOCALES)) {
+    data[locale] = writeMinified(`data/structure.${locale}.min.js`, renderStructure(loadConstitution(config.data)));
   }
-  const dataPath = `../${config.data}`;
+  return {
+    css: writeMinified('styles.min.css', source('styles.css'), 'css'),
+    theme: writeMinified('theme.min.js', source('theme.js')),
+    reader: writeMinified('reader.bundle.min.js', READER_MODULES.map(source).join('\n;\n')),
+    data
+  };
+}
+
+function renderScripts(locale, config, assets) {
+  const stringsHash = crypto.createHash('md5').update(buildRuntimeStrings(loadStrings(config.strings))).digest('hex').slice(0, 8);
   const lines = [
-    `  <script defer src="/${locale}/strings.min.js?v=${crypto.createHash('md5').update(buildRuntimeStrings(loadStrings(config.strings))).digest('hex').slice(0, 8)}"></script>`,
-    `  <script defer src="${src(dataPath)}"></script>`,
-    `  <script defer src="${src('../core.js')}"></script>`,
-    `  <script defer src="${src('../citations.js')}"></script>`,
-    `  <script defer src="${src('../share.js')}"></script>`,
-    `  <script defer src="${src('../tweaks.js')}"></script>`,
-    `  <script defer src="${src('../images.js')}"></script>`,
-    `  <script defer src="${src('../reader.js')}"></script>`,
-    `  <script defer src="${src('../progress.js')}"></script>`,
-    `  <script defer src="${src('../nav.js')}"></script>`,
-    `  <script defer src="${src('../search.js')}"></script>`,
-    `  <script defer src="${src('../lang.js')}"></script>`,
-    `  <script defer src="${src('../app.js')}"></script>`
+    `  <script defer src="/${locale}/strings.min.js?v=${stringsHash}"></script>`,
+    `  <script defer src="../${assets.data[locale]}"></script>`,
+    `  <script defer src="../${assets.reader}"></script>`
   ];
   return lines.join('\n');
 }
@@ -498,6 +516,9 @@ function main() {
     throw new Error(`Template is missing ${MARKER}. Insert it inside <article id="text-pane">.`);
   }
 
+  console.log('── Minifying assets ──');
+  const assets = buildAssets();
+
   const localesMeta = localesMetaJson();
   const enData = loadConstitution(LOCALES.en.data);
 
@@ -524,8 +545,7 @@ function main() {
 
     // Rewrite root-relative asset paths for locale subdirectory
     // Pages live at /{locale}/index.html, so root assets need ../
-    const cssHash = fileHash(path.join(ROOT, 'styles.css'));
-    html = html.replace('href="styles.css"', `href="../styles.css?v=${cssHash}"`);
+    html = html.replace('href="styles.css"', `href="../${assets.css}"`);
     const faviconHash = fileHash(path.join(ROOT, 'assets', 'favicon-we.svg'));
     html = html.replace('href="assets/favicon-we.svg"', `href="../assets/favicon-we.svg?v=${faviconHash}"`);
     // Font preloads — rewrite to locale-relative paths
@@ -553,12 +573,9 @@ function main() {
       `$1${esc(S['meta.description'])}$2`
     );
 
-    // Cloudflare Web Analytics beacon (or auditable fallback comment)
-    html = html.replace(ANALYTICS_MARKER, renderAnalyticsBeacon());
-
     // Replace script tags
     if (html.includes(SCRIPTS_MARKER)) {
-      html = html.replace(SCRIPTS_MARKER, renderScripts(locale, config));
+      html = html.replace(SCRIPTS_MARKER, renderScripts(locale, config, assets));
     }
 
     // Write locale directory
@@ -603,8 +620,6 @@ function main() {
   // These use their own templates and only load theme.js.
   console.log('\n── Building subpages ──');
 
-  const themeHash = fileHash(path.join(ROOT, 'theme.js'));
-  const subCssHash = fileHash(path.join(ROOT, 'styles.css'));
   const subFaviconHash = fileHash(path.join(ROOT, 'assets', 'favicon-we.svg'));
 
   // Info page — per-locale
@@ -615,7 +630,7 @@ function main() {
 
     html = html.replace('lang="en"', `lang="${locale}"`);
     // Asset paths: info lives at /{locale}/info/index.html → ../../ to root
-    html = html.replace('href="styles.css"', `href="../../styles.css?v=${subCssHash}"`);
+    html = html.replace('href="styles.css"', `href="../../${assets.css}"`);
     html = html.replace('href="assets/favicon-we.svg"', `href="../../assets/favicon-we.svg?v=${subFaviconHash}"`);
 
     // Head extras (canonical + hreflang + FAQPage schema for info page)
@@ -654,10 +669,7 @@ function main() {
     html = injectTemplateStrings(html, S);
 
     // Script tag
-    html = html.replace(SCRIPTS_MARKER, `  <script defer src="../../theme.js?v=${themeHash}"></script>`);
-
-    // Analytics beacon (or auditable fallback comment)
-    html = html.replace(ANALYTICS_MARKER, renderAnalyticsBeacon());
+    html = html.replace(SCRIPTS_MARKER, `  <script defer src="../../${assets.theme}"></script>`);
 
     const outDir = path.join(ROOT, locale, 'info');
     fs.mkdirSync(outDir, { recursive: true });
@@ -668,10 +680,9 @@ function main() {
   // 404 page — root, language-neutral (theme.js handles locale detection)
   const fourOhFourTemplate = fs.readFileSync(path.join(ROOT, 'templates', '404.template.html'), 'utf8');
   let fourOhFour = fourOhFourTemplate;
-  fourOhFour = fourOhFour.replace('href="styles.css"', `href="/styles.css?v=${subCssHash}"`);
+  fourOhFour = fourOhFour.replace('href="styles.css"', `href="/${assets.css}"`);
   fourOhFour = fourOhFour.replace('href="assets/favicon-we.svg"', `href="/assets/favicon-we.svg?v=${subFaviconHash}"`);
-  fourOhFour = fourOhFour.replace(SCRIPTS_MARKER, `  <script defer src="/theme.js?v=${themeHash}"></script>`);
-  fourOhFour = fourOhFour.replace(ANALYTICS_MARKER, renderAnalyticsBeacon());
+  fourOhFour = fourOhFour.replace(SCRIPTS_MARKER, `  <script defer src="/${assets.theme}"></script>`);
   fs.writeFileSync(path.join(ROOT, '404.html'), fourOhFour);
   console.log(`  wrote 404.html`);
 
@@ -693,79 +704,6 @@ function main() {
     );
   }
 
-  // ── Minification (requires esbuild) ──
-  // .min.* files are deploy-time artifacts: gitignored, regenerated by
-  // Cloudflare Workers Builds during `npm run build`, then uploaded as
-  // static assets. Never commit the .min.* outputs.
-  if (esbuild) {
-    console.log('\n── Minifying assets ──');
-    let totalSaved = 0;
-
-    // Minify JS files → .min.js alongside originals
-    const jsFiles = [
-      'core.js', 'citations.js', 'share.js', 'tweaks.js', 'images.js',
-      'reader.js', 'progress.js', 'nav.js', 'search.js',
-      'lang.js', 'app.js', 'theme.js'
-    ];
-    const dataFiles = Object.values(LOCALES).map(c => c.data);
-
-    for (const file of [...jsFiles, ...dataFiles]) {
-      const filePath = path.join(ROOT, file);
-      if (!fs.existsSync(filePath)) continue;
-      const original = fs.readFileSync(filePath, 'utf8');
-      const result = esbuild.transformSync(original, { minify: true, loader: 'js' });
-      const minPath = filePath.replace(/\.js$/, '.min.js');
-      fs.writeFileSync(minPath, result.code);
-      totalSaved += Buffer.byteLength(original) - Buffer.byteLength(result.code);
-    }
-
-    // Minify CSS → styles.min.css
-    const cssPath = path.join(ROOT, 'styles.css');
-    const originalCss = fs.readFileSync(cssPath, 'utf8');
-    const cssResult = esbuild.transformSync(originalCss, { minify: true, loader: 'css' });
-    const minCssPath = path.join(ROOT, 'styles.min.css');
-    fs.writeFileSync(minCssPath, cssResult.code);
-    totalSaved += Buffer.byteLength(originalCss) - Buffer.byteLength(cssResult.code);
-
-    console.log(`  minified ${jsFiles.length + dataFiles.length} JS + 1 CSS (saved ${(totalSaved / 1024).toFixed(1)} KB)`);
-
-    // Rewrite built HTML to reference minified assets — AND update each
-    // ?v=hash so it reflects the minified file's content, not the source's.
-    // Without this, esbuild-only changes (or even just a fresh minifier
-    // version) ship without bumping the URL — and Cache-Control: immutable
-    // means stale bundles get pinned in clients forever.
-    const cssMinHash = fileHash(minCssPath);
-    const htmlFiles = [
-      path.join(ROOT, 'index.html'),
-      ...Object.keys(LOCALES).map(l => path.join(ROOT, l, 'index.html')),
-      ...Object.keys(LOCALES).map(l => path.join(ROOT, l, 'info', 'index.html')),
-      path.join(ROOT, '404.html')
-    ];
-    for (const htmlFile of htmlFiles) {
-      if (!fs.existsSync(htmlFile)) continue;
-      let h = fs.readFileSync(htmlFile, 'utf8');
-      h = h.replace(/styles\.css\?v=[a-f0-9]+/g, `styles.min.css?v=${cssMinHash}`);
-      h = h.replace(/(src=")([^"]*?)\.js\?v=[a-f0-9]+/g, (_, prefix, relPath) => {
-        if (relPath.endsWith('.min')) return `${prefix}${relPath}.js?v=${fileHash(path.join(ROOT, relPath.replace(/^\//, '') + '.js'))}`;
-        const fromRoot = relPath.replace(/^(?:\.\.\/)+/, '');
-        const minPath = path.join(ROOT, fromRoot + '.min.js');
-        if (!fs.existsSync(minPath)) {
-          // A referenced source isn't being minified — the deployed HTML
-          // would 404 on its .min.js. Fail loudly so it's caught in CI.
-          throw new Error(
-            `${path.basename(htmlFile)} references ${relPath}.js but no ${fromRoot}.min.js exists. ` +
-            `Add '${fromRoot}.js' to the jsFiles list in build.js.`
-          );
-        }
-        const hash = fileHash(minPath);
-        return `${prefix}${relPath}.min.js?v=${hash}`;
-      });
-      fs.writeFileSync(htmlFile, h);
-    }
-    console.log(`  rewrote ${htmlFiles.length} HTML files to use minified assets`);
-  } else {
-    console.log('\n(esbuild not installed — skipping minification. Run npm install to enable.)');
-  }
 
   console.log('\nBuild complete.');
 }

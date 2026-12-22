@@ -30,15 +30,18 @@ Referenced from `CLAUDE.md`. Read this before any build or file-structure work.
 
 ### Generated — never hand-edit
 
-`build.js` writes all of these:
+`build.js` writes all of these. All are gitignored except `robots.txt`:
 
 - `index.html` (a copy of `en/index.html`, the root fallback)
 - `en/index.html`, `es/index.html`
 - `en/info/index.html`, `es/info/index.html`
 - `404.html`
-- `*.min.js` (every JS module), `styles.min.css` — ignored deploy artifacts
-- `data/constitution.min.js`, `data/constitution.es.min.js`
-- `en/strings.min.js`, `es/strings.min.js` — tracked runtime string tables
+- `reader.bundle.min.js` (every reader module, joined in load order),
+  `theme.min.js` (subpages), `styles.min.css`
+- `data/structure.en.min.js`, `data/structure.es.min.js` — document structure
+  without the text. The text is in the page; `fillText()` in `reader.js` reads it
+  back into `window.CONSTITUTION` at startup.
+- `en/strings.min.js`, `es/strings.min.js` — runtime string tables
 - `sitemap.xml`, `en/sitemap.xml`, `es/sitemap.xml`, `robots.txt`
 
 When a task says "change X on the page," find X in `index.template.html` /
@@ -51,11 +54,7 @@ npm install      # one-time — installs esbuild
 node build.js    # regenerates every output file (~200ms, idempotent)
 ```
 
-**⚠️ Always `npm install` first.** With `esbuild` missing, `build.js` skips
-minification *and* leaves the HTML pointing at unminified `styles.css` /
-`*.js` instead of the `.min` versions — committing that ships a perf
-regression. The build prints `(esbuild not installed — skipping
-minification…)` when this happens; if you see that line, install and rebuild.
+Run `npm install` first. The build stops with an error if `esbuild` is missing.
 
 The build bumps `?v=<hash>` cache-busting query strings on every asset
 reference, and the hash reflects the *minified* file's content.
@@ -69,13 +68,12 @@ once per clone:
 git config core.hooksPath .githooks
 ```
 
-The hook only `git add`s `index.html` + `sitemap.xml`. **All other generated
-files (`en/`, `es/`, `404.html`) must be staged manually.** After a
-CSS/JS/template change, run `node build.js` and `git add` every modified
-tracked output yourself. Do not force-add ignored minified assets.
+The hook only checks that the build succeeds. It stages nothing: generated files
+are gitignored, and Cloudflare builds them on deploy. Do not force-add them.
 
 Regression checks: `npm test` (build, output and contact tests) and
-`npm run test:browser` (Playwright reader checks). The browser reader restores stable
+`npm run test:browser` (Playwright reader checks). `.github/workflows/test.yml`
+runs both on every pull request and on pushes to `main`. The browser reader restores stable
 passage IDs through guarded local storage; explicit links take precedence.
 Locale runtime scripts use content-versioned URLs with conservative revalidation.
 Sitemaps list two pages per locale (reader and info). Sitemaps and schema do not
@@ -83,7 +81,10 @@ stamp builds as content changes.
 
 ## JS module map
 
-`app.js` is the orchestrator. By area:
+`READER_MODULES` in `build.js` sets the load order and joins these into
+`reader.bundle.min.js`; add a new reader module there. The reader page loads three
+scripts: strings, data, bundle. Subpages load only `theme.js`, which is not in the
+bundle. `app.js` is the orchestrator. By area:
 
 | Module | Responsibility |
 |---|---|
@@ -174,6 +175,12 @@ the Worker — except paths listed in `.assetsignore` (build inputs,
 
 - Non-`main` branches → preview URLs (posted as a PR check).
 - Merge to `main` → production.
+
+## Analytics
+
+Cloudflare Web Analytics is switched on in the dashboard and injected at the
+edge, so nothing in this repo loads it. The `cloudflareinsights.com` entries in
+the CSP (`_headers`) must stay.
 
 ## Troubleshooting
 

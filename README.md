@@ -46,8 +46,7 @@ script:
 - The build validates EN/ES structural parity (same articles, sections, and
   paragraphs) and injects meta tags, JSON-LD, sitemaps, and cache-busting
   hashes.
-- Generated HTML, sitemaps, and locale runtime strings are committed alongside
-  source. Other minified assets are ignored and rebuilt for deployment.
+- Generated files are gitignored and built again on every deploy.
   **Edit source, not generated files** — the next build overwrites them.
 
 ```
@@ -79,7 +78,8 @@ Markdown/clipboard checks, and 43 isolated contact tests with mocked upstreams.
 `npm run test:browser` additionally uses an externally installed Playwright
 and Edge (`JTC_BROWSER=chrome` selects Chrome). Set `NODE_PATH` to the directory
 containing Playwright if it is not on the usual module path. The browser checks
-serve local files and submit no real contact messages.
+serve local files and submit no real contact messages. GitHub Actions runs both
+suites on every pull request and on pushes to `main`.
 
 See the
 [required production HTTPS/Turnstile configuration](docs/security-delivery-implementation.md).

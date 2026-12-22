@@ -27,7 +27,6 @@
     const nextLocale = locales[(currentIdx + 1) % locales.length];
 
     btn.addEventListener("click", () => {
-      JTC.trackEvent('language_switched');
       JTC.storage.setItem("jtc:lang", nextLocale.code);
       const hash = JTC.suppressHashSync || !JTC.readerReady ? location.hash : '#' + JTC.getReadingPassage();
       location.href = "../" + nextLocale.code + "/" + hash;
