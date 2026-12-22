@@ -51,11 +51,7 @@ npm install      # one-time — installs esbuild
 node build.js    # regenerates every output file (~200ms, idempotent)
 ```
 
-**⚠️ Always `npm install` first.** With `esbuild` missing, `build.js` skips
-minification *and* leaves the HTML pointing at unminified `styles.css` /
-`*.js` instead of the `.min` versions — committing that ships a perf
-regression. The build prints `(esbuild not installed — skipping
-minification…)` when this happens; if you see that line, install and rebuild.
+Run `npm install` first. The build stops with an error if `esbuild` is missing.
 
 The build bumps `?v=<hash>` cache-busting query strings on every asset
 reference, and the hash reflects the *minified* file's content.
