@@ -28,6 +28,7 @@ worker.js
 
 # Repo docs and helpers not meant for visitors.
 CLAUDE.md
+AGENTS.md
 README.md
 docs/
 typography-recommendation.md

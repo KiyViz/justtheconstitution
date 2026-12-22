@@ -85,6 +85,12 @@ assert.ok(es.articles[0].sections[7].paragraphs[0].startsWith('El Congreso tendr
 assert.ok(es.amendments[13].paragraphs[0].includes('Ningun Estado'), 'source error kept');
 assert.equal(es.amendments[26].paragraphs[0], 'Ninguna ley que varíe la remuneración de los servicios de los senadores y representantes tendrá efecto hasta después de que se haya realizado una elección de representantes.');
 assert.doesNotMatch(read('data/constitution.es.js'), /ascertained|nuestros Posteridad|uno tercio/);
+// AGENTS.md is CLAUDE.md for other coding agents: same text, own title and branch prefix.
+{
+  const lines = file => read(file).split(/\r?\n/).slice(1).join('\n');
+  assert.equal(lines('AGENTS.md').replace('`Codex/', '`claude/'), lines('CLAUDE.md'), 'AGENTS.md matches CLAUDE.md');
+  assert.match(read('.assetsignore'), /^AGENTS\.md\r?$/m);
+}
 // The site's own Spanish addresses the reader as usted.
 {
   const site = [...Object.values(require('../data/strings.es.js')), ...['worker.js', 'templates/404.template.html', 'theme.js'].flatMap(f => read(f).split('\n'))];

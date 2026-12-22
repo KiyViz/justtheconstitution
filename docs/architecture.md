@@ -1,7 +1,8 @@
 # Architecture
 
 Build pipeline, file layout, and deploy for justtheconstitution.org.
-Referenced from `CLAUDE.md`. Read this before any build or file-structure work.
+Referenced from `CLAUDE.md` and `AGENTS.md` (the same text for other coding agents;
+a test keeps them in step). Read this before any build or file-structure work.
 
 ## Tech stack
 
