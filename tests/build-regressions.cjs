@@ -46,6 +46,37 @@ for (const locale of ['en', 'es']) {
   assert.ok(!info.includes('loc.gov'));
   assert.ok(info.includes('Web3Forms'));
 }
+// Search aliases: every anchor exists on both pages, and names lead where they should.
+{
+  const { CONSTITUTION: C } = load('en');
+  const ctx = { window: {} };
+  vm.runInNewContext(read('aliases.js'), ctx);
+  const { ALIASES, findPlaces } = ctx.window.JTC;
+  for (const locale of ['en', 'es']) {
+    const html = read(`${locale}/index.html`);
+    for (const { id } of ALIASES) assert.ok(html.includes(`id="${id}"`), `${locale} has ${id}`);
+  }
+  const expected = {
+    'am-14': ['14th amendment', 'amendment 14', 'amendment xiv', 'the Fourteenth Amendment', 'enmienda 14', 'decimocuarta enmienda', 'la Décimo Cuarta Enmienda', '14ª enmienda', 'amend. XIV'],
+    'am-1': ['1a', 'first amendment', 'primera enmienda', 'free speech'], 'am-21': ['twenty-first amendment', 'vigésima primera enmienda'], 'am-27': ['27th amendment'],
+    'am-20': ['twentieth amendment'], 'am-19': ['decimonona enmienda', 'women vote', "women's right to vote"],
+    'am-14-s1': ['U.S. Const. amend. XIV, § 1', 'birthright citizenship', 'ciudadania por nacimiento'], 'am-2': ['right to bear arms'],
+    'article-2': ['article 2', 'articulo 2', 'Artículo II', 'art. two'], 'a1-s8': ['art 1 sec 8', 'article I section 8', 'artículo 1, sección 8'],
+    'a1-s8-c3': ['art. I, § 8, cl. 3', 'U.S. Const. art. I, § 8, cl. 3', 'commerce clause', 'The Commerce Clause', 'cláusula de comercio'], 'a6-s1-c2': ['art. VI, cl. 2'],
+    'a2-s1-c2': ['electoral college', 'colegio electoral'],
+  };
+  for (const [id, queries] of Object.entries(expected)) for (const q of queries) {
+    const { ids, exact } = findPlaces(q, C);
+    assert.equal(ids[0], id, q); assert.ok(exact, q);
+  }
+  const places = q => [...findPlaces(q, C).ids];
+  assert.deepEqual(places('due process'), ['am-5', 'am-14-s1']);
+  for (const q of ['amendment 28', '0 amendment', 'amendment 0', 'article 8', 'art 1 sec 11', 'art 1 sec 8 cl 19', 'art 1 cl 3', 'amendment 1 sec 1', 'fourteenth', '14', 'co', '', '<img src=x>']) assert.deepEqual(places(q), [], q);
+  assert.ok(places('con').length <= 5);
+  assert.equal(findPlaces('congress', C).exact, false);
+  // Generated number words, against the document's own amendment labels.
+  for (const locale of ['en', 'es']) for (const am of load(locale).CONSTITUTION.amendments) assert.equal(places(am.label)[0], am.id, am.label);
+}
 const es = load('es').CONSTITUTION;
 // Spanish text is the National Archives translation, verbatim except the two
 // corrections recorded in docs/text-provenance.md.

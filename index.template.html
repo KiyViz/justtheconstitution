@@ -73,7 +73,7 @@
   <div class="search-bar" id="search-bar" hidden role="search">
     <svg class="search-bar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
     <input type="text" id="search-input" class="search-bar__input" placeholder="<!-- S:search.placeholder -->" aria-label="<!-- S:search.placeholder -->" autocomplete="off" spellcheck="false" />
-    <span class="search-bar__count" id="search-count" aria-live="polite"></span>
+    <span class="search-bar__count" id="search-count"></span>
     <button class="icon-btn search-bar__nav" id="search-prev" aria-label="<!-- S:search.prev_aria -->" title="<!-- S:search.prev_title -->" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
     </button>
@@ -83,6 +83,8 @@
     <button class="icon-btn search-bar__close" id="search-close" aria-label="<!-- S:search.close_aria -->" title="<!-- S:search.close_title -->">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
+    <span class="sr-only" id="search-status" role="status"></span>
+    <div class="search-places" id="search-places" hidden></div>
   </div>
 
   <!-- ===== Progress bar (under header) ===== -->

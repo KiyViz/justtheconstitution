@@ -315,7 +315,7 @@ const CLIENT_KEYS = [
   'toast.copied', 'toast.copy_failed', 'toast.link_copied',
   'copy.excerpt', 'copy.passage', 'copy.all', 'copy.to_clipboard',
   'toc.download_aria', 'toc.download_title',
-  'search.no_results', 'search.counter',
+  'search.no_results', 'search.no_results_help', 'search.goto', 'search.counter',
   'settings.switch_dark', 'settings.switch_dark_short',
   'settings.switch_oled', 'settings.switch_oled_short',
   'settings.switch_light', 'settings.switch_light_short',
@@ -395,7 +395,7 @@ function fileHash(filePath) {
 // state through window.JTC, so joining them in order is a safe bundle.
 const READER_MODULES = [
   'core.js', 'citations.js', 'share.js', 'tweaks.js', 'images.js', 'reader.js',
-  'progress.js', 'nav.js', 'passage.js', 'search.js', 'lang.js', 'app.js'
+  'progress.js', 'nav.js', 'passage.js', 'aliases.js', 'search.js', 'lang.js', 'app.js'
 ];
 
 // Minify source text, write it, and return its root-relative URL. The hash

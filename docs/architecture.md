@@ -94,7 +94,8 @@ bundle. `app.js` is the orchestrator. By area:
 | `progress.js` | Reading progress bar, chapter ticks, labels, saved reading position and the resume notice. |
 | `nav.js` | Table of contents and the share popover. |
 | `passage.js` | Touch screens: tap a paragraph for the copy / cite / link / share bar. |
-| `search.js` | In-page search (`/`). Ctrl/Cmd+F stays with the browser. |
+| `aliases.js` | Maps names and numbers ("commerce clause", "14th amendment") to anchors for search. Neutral names only. |
+| `search.js` | In-page search (`/`): "Go to" places from `aliases.js`, then text matches. Ctrl/Cmd+F stays with the browser. |
 | `share.js` | Builds what each share target receives. |
 | `reader.js` | Reader mode. |
 | `images.js` | Parchment image pane. |
