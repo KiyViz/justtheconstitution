@@ -36,7 +36,8 @@ Referenced from `CLAUDE.md`. Read this before any build or file-structure work.
 - `en/index.html`, `es/index.html`
 - `en/info/index.html`, `es/info/index.html`
 - `404.html`
-- `*.min.js` (every JS module), `styles.min.css`
+- `reader.bundle.min.js` (every reader module, joined in load order),
+  `theme.min.js` (subpages), `styles.min.css`
 - `data/constitution.min.js`, `data/constitution.es.min.js`
 - `en/strings.min.js`, `es/strings.min.js` — runtime string tables
 - `sitemap.xml`, `en/sitemap.xml`, `es/sitemap.xml`, `robots.txt`
@@ -78,7 +79,10 @@ stamp builds as content changes.
 
 ## JS module map
 
-`app.js` is the orchestrator. By area:
+`READER_MODULES` in `build.js` sets the load order and joins these into
+`reader.bundle.min.js`; add a new reader module there. The reader page loads three
+scripts: strings, data, bundle. Subpages load only `theme.js`, which is not in the
+bundle. `app.js` is the orchestrator. By area:
 
 | Module | Responsibility |
 |---|---|
