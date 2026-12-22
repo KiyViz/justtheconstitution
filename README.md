@@ -24,6 +24,8 @@ shareable, and searchable. No ads. No commentary. No paywall.
   facsimiles paired with the text.
 - **English and Spanish** — matching document structure, validated at build time.
   The Spanish text is the National Archives translation; see the sources below.
+- **Search that knows names** — "14th amendment", "commerce clause" and
+  "enmienda 14" go straight to the passage, in either language.
 - **Full-text search**, dark mode, reader mode, keyboard shortcuts, and a
   Markdown download of the complete document.
 

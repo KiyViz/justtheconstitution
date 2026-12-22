@@ -170,10 +170,10 @@ async function test(name, run) { if (!only.test(name)) return; await run(); cons
     const original = await page.locator('#preamble').textContent();
     const buttons = await page.locator('#text-pane button').count();
     await page.locator('#search-btn').click();
-    await page.locator('#search-input').fill('We the People');
+    await page.locator('#search-input').fill('We the People of');
     await page.keyboard.press('Enter');
-    assert.equal(await page.locator('#preamble mark.search-hit').allTextContents().then(parts => parts.join('')), 'We the People');
-    assert.match(await page.locator('#search-count').textContent(), /2/);
+    assert.equal(await page.locator('#preamble mark.search-hit').allTextContents().then(parts => parts.join('')), 'We the People of');
+    assert.match(await page.locator('#search-count').textContent(), /1 of 1/);
     await page.locator('#search-input').fill('<img src=x onerror=alert(1)>');
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('#text-pane img[src="x"]').count(), 0);
@@ -305,6 +305,17 @@ async function test(name, run) { if (!only.test(name)) return; await run(); cons
     await ready(page, '/en/');
     assert.deepEqual(await page.evaluate(() => [scrollY, location.hash, document.querySelectorAll('.resume-bar').length, localStorage.getItem('jtc:readingPosition')]), [0, '', 0, null]);
     await close(page);
+  });
+  await test('a jump from the very top lands on the passage and keeps its link', async () => {
+    for (const width of [390, 768, 1440]) {
+      const page = await fresh(width);
+      await ready(page, '/en/');
+      assert.ok(await page.evaluate(() => Math.abs(document.querySelector('.site-header').offsetHeight - document.querySelector('.progress').getBoundingClientRect().top) <= 1), 'progress bar meets the header');
+      await page.evaluate(() => JTC.scrollToId('am-14-s1'));
+      await page.waitForTimeout(500);
+      await atPassage(page, 'am-14-s1');
+      await close(page);
+    }
   });
   await test('resume notice: named passage, start from the top, one-screen dismissal, never on a link', async () => {
     for (const [locale, notice, top] of [['en', 'Resumed at Article I, Section 8, ¶ 3', 'Start from the top'], ['es', 'Continúa en Artículo I, Sección 8, ¶ 3', 'Empezar desde el principio']]) {
@@ -443,6 +454,62 @@ async function test(name, run) { if (!only.test(name)) return; await run(); cons
       const f = document.getElementById('site-footer'), r = f.getBoundingClientRect(), full = f.querySelector('.footer-full');
       return [getComputedStyle(f).position, Math.abs(r.bottom + scrollY - document.documentElement.scrollHeight) < 2, full.clientHeight === full.scrollHeight && full.clientHeight > 100];
     }), ['static', true, true]);
+    await close(page);
+  });
+  await test('search places: names and numbers lead to the passage in both languages', async () => {
+    const cases = { '14th amendment': 'am-14', 'amendment 14': 'am-14', 'article 2': 'article-2', 'free speech': 'am-1', 'right to bear arms': 'am-2', 'commerce clause': 'a1-s8-c3', 'electoral college': 'a2-s1-c2', 'women vote': 'am-19', 'birthright citizenship': 'am-14-s1', 'enmienda 14': 'am-14' };
+    for (const locale of ['en', 'es']) {
+      const page = await fresh(390);
+      await ready(page, `/${locale}/`);
+      for (const [query, id] of Object.entries(cases)) {
+        await page.keyboard.press('/');
+        await page.locator('#search-input').fill(query);
+        await page.keyboard.press('Enter'); // before the debounce has run
+        await page.waitForTimeout(250);
+        await atPassage(page, id);
+        assert.equal(await page.locator('#search-bar').isVisible(), false);
+      }
+      await close(page);
+    }
+  });
+  await test('search places: typing does not scroll, keys, announcements, old spelling, no matches, inert input', async () => {
+    const page = await fresh(1440);
+    await ready(page, '/en/');
+    const input = page.locator('#search-input'), rows = page.locator('[data-place]');
+    const type = async text => { await input.fill(text); await page.waitForTimeout(500); };
+    await page.keyboard.press('/');
+    await type('due process');
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    assert.deepEqual(await rows.evaluateAll(n => n.map(r => r.dataset.place)), ['am-5', 'am-14-s1']);
+    const said = await page.locator('#search-status').textContent();
+    assert.ok(said.startsWith('Go to: Amendment V; Amendment XIV, Section 1.') && said.includes('0 of 3'), said);
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.place), 'am-14-s1');
+    await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'search-input');
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+    await atPassage(page, 'am-14-s1');
+    await page.keyboard.press('/');
+    await page.locator('#search-input').fill('due process'); await page.waitForTimeout(400);
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#search-bar').isVisible(), false);
+    await page.keyboard.press('/');
+    // The start of a name only suggests: the text match is still found, clear of the list.
+    await type('congress');
+    assert.match(await page.locator('#search-count').textContent(), /^1 of /);
+    assert.ok(await page.evaluate(() => document.querySelector('.search-hit--active').getBoundingClientRect().top >= document.getElementById('search-places').getBoundingClientRect().bottom));
+    for (const [modern, old] of [['defense', 'defence'], ['labor', 'Labour'], ['choose', 'chuse'], ['choosing', 'chusing']]) {
+      await type(modern);
+      assert.ok((await page.locator('mark.search-hit').allTextContents()).some(t => t === old), modern);
+    }
+    await type('amendment 28');
+    assert.equal(await rows.count(), 0);
+    await type('<img src=x onerror=alert(1)>');
+    assert.equal(await page.locator('#search-bar img').count(), 0);
+    const help = page.getByRole('button', { name: 'No matches. Try the contents.' });
+    await help.click();
+    assert.equal(await page.locator('#toc-drawer').evaluate(d => d.classList.contains('is-open') && d.getClientRects().length > 0), true);
     await close(page);
   });
   await test('EN/ES source text remains readable without JavaScript', async () => {

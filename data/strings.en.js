@@ -120,6 +120,8 @@ module.exports = {
   "search.close_aria":        "Close search",
   "search.close_title":       "Close (Esc)",
   "search.no_results":        "No results",
+  "search.no_results_help":   "No matches. Try the contents.",
+  "search.goto":              "Go to",
   "search.counter":           "{current} of {total} for “{query}”",
 
   // ── Progress bar ──

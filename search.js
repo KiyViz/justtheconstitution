@@ -1,21 +1,26 @@
 /* ===== justtheconstitution — search =====
    Client-side full-text search. Walks text nodes inside #text-pane, wraps
    matches in <mark class="search-hit"> without ever using innerHTML on user
-   input. Works against the pre-rendered DOM — no knowledge of the data
-   structure, so it drops into any future "Just the ___" site unchanged.
-   Depends on: core (scrollToId for suppress flag hand-off). */
+   input. Above the text matches, a "Go to" list offers passages the query
+   names (aliases.js).
+   Depends on: core (el, scrollToId, scrollToPosition), aliases (findPlaces),
+               reader (passageLabel), nav (openDrawer), window.CONSTITUTION. */
 (() => {
   const JTC = window.JTC;
+  const { el } = JTC;
+  const C = window.CONSTITUTION;
 
   // State
   let matches = [];
   let currentIndex = -1;
+  let places = [];         // passage ids offered under "Go to"
+  let openOnEnter = false; // Enter opens the first place instead of the next match
   let lastQuery = '';
   let debounceTimer = null;
   let searchTrigger = null;
 
   // Elements resolved in init()
-  let bar, input, countEl, prevBtn, nextBtn;
+  let bar, input, countEl, prevBtn, nextBtn, statusEl, panel;
 
   function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -33,10 +38,19 @@
     currentIndex = -1;
   }
 
+  // The text keeps its 1787 spelling; modern spelling should still find it.
+  const SPELLINGS = [
+    [/defen[sc]e/gi, 'defen[sc]e'],
+    [/choose|chuse/gi, '(?:choose|chuse)'],
+    [/choosing|chusing/gi, '(?:choosing|chusing)'],
+    [/labou?r/gi, 'labou?r']
+  ];
+
   function buildRegex(query) {
     // Case-insensitive, escaped. Empty query returns null so callers skip.
     if (!query) return null;
-    return new RegExp(escapeRegex(query), 'gi');
+    const pattern = SPELLINGS.reduce((p, [from, to]) => p.replace(from, to), escapeRegex(query));
+    return new RegExp(pattern, 'gi');
   }
 
   function collectTextNodes(pane) {
@@ -110,7 +124,7 @@
 
   function scrollMatchIntoView(mark) {
     const rect = mark.getBoundingClientRect();
-    const headerH = JTC.scrollOffset();
+    const headerH = Math.max(JTC.scrollOffset(), panel.hidden ? 0 : panel.getBoundingClientRect().bottom);
     const targetY = rect.top + window.scrollY - headerH - 40;
     // Borrow scrollToId's suppress window so the hash observer doesn't fire
     // while we cross anchors on the way to the match.
@@ -146,7 +160,7 @@
       return;
     }
     if (!matches.length) {
-      countEl.textContent = JTC.t("search.no_results");
+      countEl.textContent = places.length ? '' : JTC.t("search.no_results");
       countEl.classList.remove('search-bar__count--active');
       prevBtn.disabled = true; nextBtn.disabled = true;
       return;
@@ -164,16 +178,79 @@
     nextBtn.disabled = false;
   }
 
+  // ---- "Go to" list ----
+  // What sits beside the label: a heading if the passage has one, else its text.
+  function describe(id) {
+    const m = /^(.*)-[cs](\d+)$/.exec(id);
+    const am = C.amendments.find(a => a.id === (m ? m[1] : id));
+    if (am) return m ? am.paragraphs[m[2] - 1] : am.subtitle;
+    if (id === 'preamble') return C.preamble.text;
+    const article = C.articles.find(a => a.id === id);
+    if (article) return article.subtitle;
+    for (const s of C.articles.flatMap(a => a.sections)) {
+      if (s.id === id) return s.heading || s.paragraphs[0];
+      if (m && s.id === m[1]) return s.paragraphs[m[2] - 1];
+    }
+    return '';
+  }
+
+  function goTo(id) {
+    close();
+    JTC.scrollToId(id);
+  }
+
+  function openContents() {
+    close();
+    JTC.openDrawer();
+  }
+
+  function renderPlaces() {
+    panel.textContent = '';
+    const help = lastQuery && !places.length && !matches.length;
+    panel.hidden = !places.length && !help;
+    if (help) {
+      panel.appendChild(el('button', { class: 'search-places__row', type: 'button', onClick: openContents }, JTC.t('search.no_results_help')));
+    } else if (places.length) {
+      panel.appendChild(el('div', { class: 'search-places__head', id: 'search-places-head' }, JTC.t('search.goto')));
+      const group = el('div', { role: 'group', 'aria-labelledby': 'search-places-head' });
+      places.forEach(id => group.appendChild(el('button', { class: 'search-places__row', type: 'button', 'data-place': id, onClick: () => goTo(id) }, [
+        el('span', { class: 'search-places__label' }, JTC.passageLabel(id)),
+        el('span', { class: 'search-places__detail' }, describe(id))
+      ])));
+      panel.appendChild(group);
+    }
+  }
+
+  function announce() {
+    const found = places.length ? `${JTC.t('search.goto')}: ${places.map(JTC.passageLabel).join('; ')}. ` : '';
+    const none = lastQuery && !places.length && !matches.length;
+    statusEl.textContent = none ? JTC.t('search.no_results_help') : found + countEl.textContent;
+  }
+
   function runSearch(query) {
     clearHighlights();
     lastQuery = query;
-    if (!query) { updateCount(); return; }
-    matches = highlight(query);
-    if (matches.length) {
-      activate(0);
-    } else {
-      updateCount();
-    }
+    const found = JTC.findPlaces(query, C);
+    places = found.ids;
+    if (query) matches = highlight(query);
+    // A full name or reference wins over text matches. The start of one is only
+    // a suggestion: "congress" should still find Congress, not a clause name.
+    openOnEnter = places.length > 0 && (found.exact || !matches.length);
+    renderPlaces();
+    if (matches.length && !openOnEnter) activate(0);
+    else updateCount();
+    announce();
+  }
+
+  // Arrow keys walk input → rows; up from the first row returns to the input.
+  function moveFocus(e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const stops = [input, ...panel.querySelectorAll('button')];
+    const at = stops.indexOf(document.activeElement);
+    const next = stops[at + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (at < 0) return;
+    e.preventDefault();
+    if (next) next.focus();
   }
 
   function open() {
@@ -193,12 +270,15 @@
     lastQuery = '';
     if (input) input.value = '';
     bar.hidden = true;
+    places = [];
+    renderPlaces();
     updateCount();
+    statusEl.textContent = '';
     if (returnToTrigger) JTC.returnFocus(searchTrigger);
   }
 
-  function next() { if (matches.length) activate(currentIndex + 1); }
-  function prev() { if (matches.length) activate(currentIndex - 1); }
+  function next() { if (matches.length) { activate(currentIndex + 1); announce(); } }
+  function prev() { if (matches.length) { activate(currentIndex < 0 ? -1 : currentIndex - 1); announce(); } }
 
   function init() {
     bar = document.getElementById('search-bar');
@@ -206,6 +286,8 @@
     countEl = document.getElementById('search-count');
     prevBtn = document.getElementById('search-prev');
     nextBtn = document.getElementById('search-next');
+    statusEl = document.getElementById('search-status');
+    panel = document.getElementById('search-places');
     if (!bar || !input) return;
 
     input.addEventListener('input', () => {
@@ -217,19 +299,22 @@
       if (e.key === 'Enter') {
         e.preventDefault();
         // If the debounce hasn't fired yet, run immediately so Enter has
-        // something to navigate over.
+        // something to act on.
         if (input.value !== lastQuery) {
           clearTimeout(debounceTimer);
           runSearch(input.value);
-          return;
+          if (!openOnEnter) return;
         }
-        if (e.shiftKey) prev(); else next();
+        if (e.shiftKey) prev();
+        else if (openOnEnter) goTo(places[0]);
+        else next();
       } else if (e.key === 'Escape') {
         e.preventDefault();
         close();
       }
     });
 
+    bar.addEventListener('keydown', moveFocus);
     prevBtn.addEventListener('click', prev);
     nextBtn.addEventListener('click', next);
     document.getElementById('search-close').addEventListener('click', close);

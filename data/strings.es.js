@@ -116,6 +116,8 @@ module.exports = {
   "search.close_aria":        "Cerrar búsqueda",
   "search.close_title":       "Cerrar (Esc)",
   "search.no_results":        "Sin resultados",
+  "search.no_results_help":   "Sin resultados. Pruebe el contenido.",
+  "search.goto":              "Ir a",
   "search.counter":           "{current} de {total} para «{query}»",
 
   // ── Barra de progreso ──

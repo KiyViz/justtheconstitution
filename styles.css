@@ -167,7 +167,7 @@
   --lh-body: 1.62;
   --measure: 62ch;
 
-  --header-h: 56px;
+  --header-h: 64px;   /* the real height; phones override it below */
   --progress-h: 38px;
 }
 
@@ -2008,6 +2008,7 @@ body {
    still line up with the header. Mobile (<=720px) tightens further to 14px. */
 @media (max-width: 1100px) { .progress { top: var(--header-h); padding: 6px 20px 6px; } }
 @media (max-width: 720px) {
+  :root { --header-h: 56px; }
   .wordmark { font-size: 14px; height: 40px; }
   .wordmark__mark,
   .wordmark .dot { display: none; }
@@ -2538,7 +2539,49 @@ html { scrollbar-color: var(--rule) transparent; }
 .search-bar__close svg { width: 16px; height: 16px; }
 @media (max-width: 600px) {
   .search-bar { padding: 6px 10px; gap: 4px; }
-  .search-bar__count { min-width: 0; font-size: 11px; }
+  .search-bar__count { min-width: 0; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+}
+/* Places the query names, or the way to Contents when nothing matches. */
+.search-places {
+  position: absolute;
+  top: 100%;
+  left: 0; right: 0;
+  max-height: calc(100vh - var(--header-h) - 60px);
+  overflow-y: auto;
+  padding: 6px 8px 8px;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+.search-places[hidden] { display: none; }
+.search-places__head { padding: 4px 10px; font-size: 12px; color: var(--ink-soft); }
+.search-places__row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.search-places__row:hover { background: var(--chip-bg); }
+.search-places__row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.search-places__label { flex-shrink: 0; font-weight: 600; }
+.search-places__detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
 }
 /* Hide header search trigger in reader mode — reader has its own controls
    and the bar itself positions at top:var(--header-h), which goes to 0 there. */
@@ -2571,6 +2614,8 @@ html { scrollbar-color: var(--rule) transparent; }
   .site-header__row { gap: 4px; padding-inline: 8px; }
 }
 @media (max-width: 350px) {
+  .search-bar__icon { display: none; }
+  .search-bar__count { max-width: 20vw; }
   .wordmark__mark { display: inline-flex; width: 40px; height: 40px; }
   .wordmark__text { display: none; }
 }
