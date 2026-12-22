@@ -17,6 +17,7 @@ gh pr list --state merged --limit 200 --json number,title,mergedAt \
 
 ---
 
+- **#66** (2026-12-22) — Give every provision its own page
 - **#65** (2026-12-22) — Search that knows names: "14th amendment", "commerce clause", "enmienda 14"
 - **#64** (2026-12-22) — First use: clearer header, tap-to-cite on phones, explained resume
 - **#63** (2026-12-22) — Foundations: CI, smaller downloads, no tracked build output
