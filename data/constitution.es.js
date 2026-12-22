@@ -2,10 +2,12 @@
 // Texto de los Archivos Nacionales de los EE. UU.:
 // https://www.archives.gov/espanol/constitucion
 // Copiado literalmente, incluidas sus erratas (como el texto en inglés conserva
-// la ortografía original). Esa página no incluye el Art. II §1 cl. 3, la nota de
-// interlineado ni la certificación del Art. VII, ni las firmas; esos pasajes
-// conservan el texto anterior. Detalles: docs/text-provenance.md. Los nombres
-// propios (firmas) se conservan en su forma original inglesa.
+// la ortografía original), salvo dos correcciones de acentos dañados: la
+// Enmienda XXVII y "tendrá" en el Art. I §8. Esa página no incluye el
+// Art. II §1 cl. 3, la nota de interlineado ni la certificación del Art. VII,
+// ni las firmas; esos pasajes conservan el texto anterior. Detalles:
+// docs/text-provenance.md. Los nombres propios (firmas) se conservan en su
+// forma original inglesa.
 
 window.CONSTITUTION = {
   preamble: {
@@ -58,7 +60,7 @@ window.CONSTITUTION = {
           `Toda orden, resolución o votación para la cual sea necesaria la concurrencia del Senado y la Cámara de Representantes (salvo en materia de suspensión de las sesiones), se presentará al Presidente de los Estados Unidos y no tendrá efecto antes de ser aprobada por el o de ser aprobada nuevamente por dos tercios del Senado y de la Cámara de Representantes, en el caso de que la rechazare, de conformidad con las reglas y limitaciones prescritas en el caso de un proyecto de ley.`
         ]},
         { id: "a1-s8", label: "Sección 8", heading: "Poderes del Congreso", page: 2, paragraphs: [
-          `El Congreso tendra facultad: Para establecer y recaudar contribuciones, impuestos, derechos y consumos; para pagar las deudas y proveer a la defensa común y bienestar general de los Estados Unidos; pero todos los derechos, impuestos y consumos serán uniformes en todos los Estados Unidos.`,
+          `El Congreso tendrá facultad: Para establecer y recaudar contribuciones, impuestos, derechos y consumos; para pagar las deudas y proveer a la defensa común y bienestar general de los Estados Unidos; pero todos los derechos, impuestos y consumos serán uniformes en todos los Estados Unidos.`,
           `Para contraer empréstitos a cargo de creditos de los Estados Unidos.`,
           `Para reglamentar el comercio con las naciones extranjeras, entre los diferentes Estados y con las tribus indias.`,
           `Para establecer un régimen uniforme de naturalización y leyes uniformes en materia de quiebra en todos los Estados Unidos.`,
@@ -370,6 +372,6 @@ window.CONSTITUTION = {
         `2. El Congreso tendrá poder para hacer valer este artículo mediante la legislación adecuada.`
       ]},
     { id: "am-27", num: "XXVII",year:1992, label: "Vigésima Séptima Enmienda", subtitle: "Paga del Congreso",
-      paragraphs: [`Ninguna ley que varme la remuneracisn de los servicios de los senadores y representantes tendra efecto hasta despuis de que se haya realizado una eleccisn de representantes.`] }
+      paragraphs: [`Ninguna ley que varíe la remuneración de los servicios de los senadores y representantes tendrá efecto hasta después de que se haya realizado una elección de representantes.`] }
   ]
 };

@@ -7,6 +7,7 @@ module.exports = {
   "footer.translation_link":  "Translation source",
   "footer.translation":       "The Spanish text is the National Archives translation.",
   "info.translation_archives": "National Archives: Spanish Constitution and amendments",
+  "info.translation_note":   "We corrected broken accents in Amendment XXVII and one word in Article I, Section 8.",
   // ── Accessibility ──
   "a11y.skip_to_content":     "Skip to the Constitution",
 
@@ -278,7 +279,7 @@ module.exports = {
   "info.mission_p1":          "justtheconstitution.org presents the full text of the United States Constitution and its twenty-seven amendments alongside facsimiles of the original parchment. No ads. No commentary. No paywall. Just the founding document, readable and free.",
   "info.mission_p2":          "Everyone is welcome. This site is built for students, educators, researchers, or anyone else who wants to read the document that defines American governance.",
   "info.mission_p3":          "This site is built and maintained by one person: me. I wanted to make the Constitution a bigger part of American daily life… so I built a version that’s easy to read, cite, or share on any device. It is self-funded and free for everyone.",
-  "info.mission_beta":        "The site is in beta ahead of a full release on Constitution Day, September 17, 2026. If something is wrong or missing, the contact form below reaches me directly.",
+  "info.mission_contact":     "If something is wrong or missing, the contact form below reaches me directly.",
   "info.mission_signoff":     "Sincerely,",
   "info.mission_signature":   "D",
 
@@ -337,35 +338,6 @@ module.exports = {
   // ── Language switcher ──
   "lang.button_aria":         "Change language",
   "lang.button_title":        "Language (Shift+L)",
-
-  // ── Educators page ──
-  "educators.title":          "For Educators — Just the Constitution",
-  "educators.meta_description": "Use justtheconstitution.org in your classroom. Direct links to every article and amendment, citation guide, and sharing tools for students.",
-  "educators.heading":        "For Educators",
-  "educators.intro":          "justtheconstitution.org is built for the classroom. Ad-free, distraction-free, and available on any device your students use. No accounts, no logins, no cost.",
-  "educators.use_heading":    "How to use this in your classroom",
-  "educators.use_p1":         "The reading page is designed for both guided and independent study:",
-  "educators.use_li1":        "Assign specific sections using the direct links below — students land exactly where you want them.",
-  "educators.use_li2":        "The built-in citation engine generates Bluebook, MLA, and Chicago references automatically. Students copy a paragraph and get a properly formatted citation.",
-  "educators.use_li3":        "Reading progress is saved locally in each student's browser. They can resume where they left off without creating an account.",
-  "educators.use_li4":        "Works on phones, tablets, and laptops. Dark mode and adjustable text size accommodate different reading environments.",
-  "educators.links_heading":  "Direct links to key sections",
-  "educators.links_intro":    "Share these links with students or paste them into your syllabus. Each opens the reading page scrolled to the exact section.",
-  "educators.link_preamble":  "Preamble",
-  "educators.link_art1":      "Article I — The Legislature",
-  "educators.link_art2":      "Article II — The Executive",
-  "educators.link_art3":      "Article III — The Judiciary",
-  "educators.link_amendments":"All Amendments",
-  "educators.link_bor":       "Bill of Rights (Amendments I–X)",
-  "educators.link_13th":      "13th Amendment — Abolition of Slavery",
-  "educators.link_14th":      "14th Amendment — Equal Protection",
-  "educators.link_19th":      "19th Amendment — Women's Suffrage",
-  "educators.cite_heading":   "How students should cite",
-  "educators.cite_p1": "Choose a citation style in Settings first: plain text, Bluebook, MLA, Chicago, Markdown, or BibTeX. Then use any paragraph’s copy button to copy it directly in that style.",
-  "educators.cite_p2":        "The citation engine identifies the exact article, section, and clause automatically. No manual formatting required.",
-  "educators.share_heading":  "Share with your class",
-  "educators.share_p1":       "Copy and send this link to your students. It works on any device, requires no setup, and will never ask them to sign up for anything.",
-  "educators.share_url":      "justtheconstitution.org",
 
   // ── Schema.org ──
   "schema.name":              "Constitution of the United States",

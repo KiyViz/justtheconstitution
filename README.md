@@ -26,8 +26,6 @@ shareable, and searchable. No ads. No commentary. No paywall.
   The Spanish text is the National Archives translation; see the sources below.
 - **Full-text search**, dark mode, reader mode, keyboard shortcuts, and a
   Markdown download of the complete document.
-- **[For educators](https://justtheconstitution.org/en/for-educators/)** — a
-  dedicated page for classroom use.
 
 ## Privacy
 
@@ -66,7 +64,8 @@ Deployed on Cloudflare Workers as static assets.
   [National Archives](https://www.archives.gov/founding-docs/constitution-transcript).
 - Amendments I–XXVII: [National Constitution Center](https://constitutioncenter.org/the-constitution/full-text).
 - Spanish text: the [National Archives translation](https://www.archives.gov/espanol/constitucion),
-  copied verbatim. Gaps and passage handling are documented in
+  verbatim except two accent corrections. Corrections, gaps and passage
+  handling are documented in
   [Text provenance and review scope](docs/text-provenance.md).
 - Parchment scans: [National Archives downloads](https://www.archives.gov/founding-docs/downloads).
 
@@ -86,9 +85,6 @@ See the
 [required production HTTPS/Turnstile configuration](docs/security-delivery-implementation.md).
 
 ## Feedback and support
-
-The site is in **beta 0.1** ahead of a full release on Constitution Day,
-September 17, 2026.
 
 - **Feedback**: the [contact form](https://justtheconstitution.org/en/info/)
   (with categories for bugs, content, and accessibility) or

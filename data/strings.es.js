@@ -5,6 +5,7 @@ module.exports = {
   "footer.translation_link":  "Fuente de la traducción",
   "footer.translation":       "El texto en español es la traducción de los Archivos Nacionales.",
   "info.translation_archives": "Archivos Nacionales: Constitución y enmiendas en español",
+  "info.translation_note":   "Corregimos acentos dañados en la Enmienda XXVII y una palabra en el Artículo I, Sección 8.",
   // ── Accesibilidad ──
   "a11y.skip_to_content":     "Saltar a la Constitución",
 
@@ -273,7 +274,7 @@ module.exports = {
   "info.mission_p1":          "justtheconstitution.org presenta el texto completo de la Constitución de los Estados Unidos y sus veintisiete enmiendas junto a facsímiles del pergamino original. Sin anuncios. Sin comentarios. Sin muro de pago. Solo el documento fundacional, legible y gratuito.",
   "info.mission_p2":          "Todos son bienvenidos. Este sitio está hecho para estudiantes, educadores, investigadores o cualquier otra persona que quiera leer el documento que define la gobernanza estadounidense.",
   "info.mission_p3":          "Este sitio está creado y mantenido por una sola persona: yo. Quería que la Constitución estuviera más presente en la vida diaria de los estadounidenses… así que construí una versión fácil de leer, citar o compartir en cualquier dispositivo. Es autofinanciado y gratuito para todos.",
-  "info.mission_beta":        "El sitio está en beta antes de su lanzamiento completo el Día de la Constitución, el 17 de septiembre de 2026. Si algo está mal o falta, el formulario de contacto a continuación me llega directamente.",
+  "info.mission_contact":     "Si algo está mal o falta, el formulario de contacto a continuación me llega directamente.",
   "info.mission_signoff":     "Atentamente,",
   "info.mission_signature":   "D",
 
@@ -334,35 +335,6 @@ module.exports = {
   "lang.button_title":        "Idioma (Shift+L)",
 
   // ── Schema.org ──
-  // ── Página para educadores ──
-  "educators.title":          "Para educadores — Solo la Constitución",
-  "educators.meta_description": "Use justtheconstitution.org en su aula. Enlaces directos a cada artículo y enmienda, guía de citación y herramientas para compartir con estudiantes.",
-  "educators.heading":        "Para educadores",
-  "educators.intro":          "justtheconstitution.org está diseñado para el aula. Sin anuncios, sin distracciones y disponible en cualquier dispositivo que usen sus estudiantes. Sin cuentas, sin registro, sin costo.",
-  "educators.use_heading":    "Cómo usar esto en su aula",
-  "educators.use_p1":         "La página de lectura está diseñada tanto para estudio guiado como independiente:",
-  "educators.use_li1":        "Asigne secciones específicas usando los enlaces directos a continuación — los estudiantes llegan exactamente donde usted quiere.",
-  "educators.use_li2":        "El motor de citación integrado genera referencias en Bluebook, MLA y Chicago automáticamente. Los estudiantes copian un párrafo y obtienen una cita con formato correcto.",
-  "educators.use_li3":        "El progreso de lectura se guarda localmente en el navegador de cada estudiante. Pueden continuar donde se quedaron sin crear una cuenta.",
-  "educators.use_li4":        "Funciona en teléfonos, tabletas y computadoras portátiles. Modo oscuro y tamaño de texto ajustable para diferentes entornos de lectura.",
-  "educators.links_heading":  "Enlaces directos a secciones clave",
-  "educators.links_intro":    "Comparta estos enlaces con sus estudiantes o péguelos en su plan de estudios. Cada uno abre la página de lectura desplazada a la sección exacta.",
-  "educators.link_preamble":  "Preámbulo",
-  "educators.link_art1":      "Artículo I — El Legislativo",
-  "educators.link_art2":      "Artículo II — El Ejecutivo",
-  "educators.link_art3":      "Artículo III — El Judicial",
-  "educators.link_amendments":"Todas las enmiendas",
-  "educators.link_bor":       "Carta de Derechos (Enmiendas I–X)",
-  "educators.link_13th":      "Enmienda 13 — Abolición de la esclavitud",
-  "educators.link_14th":      "Enmienda 14 — Protección igualitaria",
-  "educators.link_19th":      "Enmienda 19 — Sufragio femenino",
-  "educators.cite_heading":   "Cómo deben citar los estudiantes",
-  "educators.cite_p1": "Primero elija el estilo de cita en Configuración: texto sin formato, Bluebook, MLA, Chicago, Markdown o BibTeX. Después use el botón de copiar de cualquier párrafo para copiarlo directamente en ese estilo.",
-  "educators.cite_p2":        "El motor de citación identifica el artículo, sección y cláusula exactos automáticamente. Sin formato manual necesario.",
-  "educators.share_heading":  "Comparta con su clase",
-  "educators.share_p1":       "Copie y envíe este enlace a sus estudiantes. Funciona en cualquier dispositivo, no requiere configuración y nunca les pedirá que se registren.",
-  "educators.share_url":      "justtheconstitution.org",
-
   "schema.name":              "Constitución de los Estados Unidos",
 
   // ── Sufijos ordinales (para etiquetas de imágenes de enmiendas) ──

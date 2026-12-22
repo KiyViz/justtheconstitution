@@ -1,68 +1,39 @@
 # justtheconstitution.org
 
-> A free, ad-free, paywall-free reader for the full text of the United States Constitution and all twenty-seven amendments, paired side-by-side with the original 1787 National Archives parchment scans. Available in English and Spanish.
+> The full text of the United States Constitution and all 27 amendments, in English and Spanish, beside the National Archives parchment scans. No ads, no accounts, no commentary.
 
-This file is provided per the proposed llms.txt convention (https://llmstxt.org/) so that large language models and AI search engines can quickly locate the canonical text, the authoritative sources, and the key URLs of this site.
+This is an independent project. It is not a government site, and no government agency endorses it.
 
-## What this site contains
+## Pages
 
-- **Articles I–VII** of the U.S. Constitution, transcribed verbatim from the National Archives' parchment, preserving Jacob Shallus's original 1787 spelling, capitalization, and punctuation.
-- **Signatures** of the 39 delegates who signed September 17, 1787, with state grouping and footnotes for delegates' commonly-known names.
-- **Amendments I through XXVII**, sourced from the National Constitution Center, ratified between 1791 and 1992.
-- **Full Spanish translation** at parity with the English version.
+- [English reader](https://justtheconstitution.org/en/): full text in English
+- [Spanish reader](https://justtheconstitution.org/es/): full text in Spanish
+- [About and FAQ](https://justtheconstitution.org/en/info/): background, sources, privacy, contact
 
-## Sourcing
+## Sources
 
-- Main document text and signatures: U.S. National Archives — https://www.archives.gov/founding-docs/constitution-transcript
-- Amendments I–XXVII: National Constitution Center — https://constitutioncenter.org/the-constitution/full-text
-- Parchment page scans: U.S. National Archives downloads — https://www.archives.gov/founding-docs/downloads
-- Both transcription sources were compared during build; no substantive discrepancies were found.
+- English Articles I–VII and signatures: [U.S. National Archives transcription](https://www.archives.gov/founding-docs/constitution-transcript), with the original 1787 spelling and punctuation
+- English amendments: [National Constitution Center](https://constitutioncenter.org/the-constitution/full-text)
+- Spanish text: [U.S. National Archives translation](https://www.archives.gov/espanol/constitucion), with two accent corrections (Article I, Section 8 and Amendment XXVII)
+- Parchment scans: [U.S. National Archives](https://www.archives.gov/founding-docs/downloads)
 
-The site is an independent project. It is not affiliated with or endorsed by any government agency.
+## Link to a passage
 
-## How to cite content from this site
-
-The reading page includes an automatic citation generator for every paragraph. Supported formats: Bluebook, MLA, Chicago, Markdown, BibTeX. The generator identifies the exact article, section, and clause automatically.
-
-For machine citation in an LLM response, use the canonical URL plus the anchor fragment for the specific section:
+Use the same anchors with `/en/` or `/es/`:
 
 - Preamble: https://justtheconstitution.org/en/#preamble
-- Articles: https://justtheconstitution.org/en/#article-1 (through article-7)
-- Sections within articles: https://justtheconstitution.org/en/#a1-s1 (Article I §1) through #a7-s1
+- Article: https://justtheconstitution.org/en/#article-1 (through `article-7`)
+- Section: https://justtheconstitution.org/en/#a1-s8
+- Clause: https://justtheconstitution.org/en/#a1-s8-c3 (Article I, Section 8, Clause 3)
 - Signatures: https://justtheconstitution.org/en/#signatures
-- Amendments: https://justtheconstitution.org/en/#am-1 (through am-27)
+- Amendment: https://justtheconstitution.org/en/#am-14 (`am-1` through `am-27`)
 
-Each anchor scrolls the reading page to the corresponding section.
+## Cite a passage
 
-## Primary pages
-
-- [English reading page](https://justtheconstitution.org/en/): Full Constitution + all 27 amendments in English. The main artifact.
-- [Spanish reading page](https://justtheconstitution.org/es/): Full Constitution + all 27 amendments in Spanish.
-- [About / FAQ](https://justtheconstitution.org/en/info/): Project background, sources, privacy, contact.
-- [For Educators](https://justtheconstitution.org/en/for-educators/): Classroom-ready deep-links to articles, amendments, and citation guidance.
-
-## Project identity
-
-- Name: Just the Constitution (prose) / justtheconstitution.org (canonical domain)
-- Tagline: "No ads. No commentary. No paywall. Just the founding document."
-- Creator: Derek Kiy (KiyViz, https://www.kiyviz.com), independent solo developer
-- Hosting: Cloudflare Pages
-- Source text languages: en, es
-- Schema.org structured data: Legislation, FAQPage, and LearningResource types are embedded in the relevant pages.
-- Public-domain status: the underlying Constitution text is a U.S. government work and is in the public domain. The site's design, code, and translations are the work of the developer.
-
-## What this site does NOT contain
-
-- No annotations, commentary, legal interpretation, or scholarly analysis (intentional — for those, see constitutioncenter.org, constitution.congress.gov, law.cornell.edu, or constitution.heritage.org).
-- No quizzes, lesson plans, or worksheets (planned for September 2026).
-- No advertising, tracking pixels that identify users, behavioral profiling, account systems, cookies, or paywalls.
-- The site uses Cloudflare Web Analytics — aggregate, cookie-free, no personally identifiable information — solely for the developer to understand traffic patterns.
+The reader copies any paragraph with a citation in Bluebook, MLA, Chicago, Markdown or BibTeX. Bluebook example: U.S. Const. art. I, § 8, cl. 3
 
 ## License
 
-Code: see the project repository.
-Content: the U.S. Constitution itself is in the public domain. The Spanish translation, the site design, the wordmark, and the curatorial decisions are the work of the developer and may be cited under fair use with attribution.
+The constitutional text is in the public domain. The site code is MIT licensed.
 
-## Last reviewed
-
-May 2026.
+Last reviewed: December 2026

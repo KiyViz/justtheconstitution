@@ -1,4 +1,8 @@
 /info /en/info/ 302
 / /en/ 302
+/en/for-educators /en/ 301
+/en/for-educators/ /en/ 301
+/es/for-educators /es/ 301
+/es/for-educators/ /es/ 301
 # HTTPS is enforced by a zone Single Redirect, not this path-only file.
 # See docs/security-delivery-implementation.md (required production setup).

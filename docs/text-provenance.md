@@ -12,12 +12,19 @@ or legal interpretation.
 
 ## Spanish text (October 2026)
 
-The Spanish passages are the National Archives translation, copied verbatim,
-including its typos and garbled characters (for example "tendra", and
-"varme la remuneracisn" in Amendment XXVII), the same way the English text
+The Spanish passages are the National Archives translation, verbatim except the
+two corrections below. Its other typos are kept, the same way the English text
 keeps the original spelling. Section numerals such as "2." are kept as NARA
 prints them. Headings, subtitles, labels and other interface text are the
 site's own writing.
+
+Corrections (December 2026). Both repair broken accents in the NARA web page, not
+historic spelling. The info page tells readers about them.
+
+| Passage | NARA page | This site |
+| --- | --- | --- |
+| Article I §8 cl. 1 | "El Congreso tendra facultad:" | "El Congreso tendrá facultad:" |
+| Amendment XXVII | "Ninguna ley que varme la remuneracisn de los servicios de los senadores y representantes tendra efecto hasta despuis de que se haya realizado una eleccisn de representantes." | "Ninguna ley que varíe la remuneración de los servicios de los senadores y representantes tendrá efecto hasta después de que se haya realizado una elección de representantes." |
 
 Passage boundaries follow the English structure, which the build validates:
 
@@ -52,7 +59,7 @@ Commerce Clause output remains `U.S. Const. art. I, § 8, cl. 3`.
 
 ## Modification metadata
 
-Sitemaps contain the three canonical pages per locale. Passage fragments stay
+Sitemaps contain the two canonical pages per locale. Passage fragments stay
 available for readers but are not separate sitemap URLs. Optional `lastmod` and
 `dateModified` are omitted because a build date does not establish a content
 change. The original publication date remains 1787-09-17.

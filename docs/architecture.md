@@ -17,7 +17,7 @@ Referenced from `CLAUDE.md`. Read this before any build or file-structure work.
 | File / dir | What it is |
 |---|---|
 | `index.template.html` | Main page shell. Contains `<!-- BUILD:* -->` markers and `<!-- S:key -->` string placeholders. |
-| `templates/*.template.html` | Subpage shells: `404`, `info`, `educators`. |
+| `templates/*.template.html` | Subpage shells: `404`, `info`. |
 | `styles.css` | All CSS. Single file. |
 | `*.js` (repo root) | JS modules — see map below. |
 | `data/constitution.js` | English document text. Edit with care. |
@@ -35,7 +35,6 @@ Referenced from `CLAUDE.md`. Read this before any build or file-structure work.
 - `index.html` (a copy of `en/index.html`, the root fallback)
 - `en/index.html`, `es/index.html`
 - `en/info/index.html`, `es/info/index.html`
-- `en/for-educators/index.html`, `es/for-educators/index.html`
 - `404.html`
 - `*.min.js` (every JS module), `styles.min.css` — ignored deploy artifacts
 - `data/constitution.min.js`, `data/constitution.es.min.js`
@@ -79,7 +78,8 @@ Regression checks: `npm test` (build, output and contact tests) and
 `npm run test:browser` (Playwright reader checks). The browser reader restores stable
 passage IDs through guarded local storage; explicit links take precedence.
 Locale runtime scripts use content-versioned URLs with conservative revalidation.
-Sitemaps and schema do not stamp builds as content changes.
+Sitemaps list two pages per locale (reader and info). Sitemaps and schema do not
+stamp builds as content changes.
 
 ## JS module map
 
