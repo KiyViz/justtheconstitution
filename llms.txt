@@ -10,6 +10,22 @@ This is an independent project. It is not a government site, and no government a
 - [Spanish reader](https://justtheconstitution.org/es/): full text in Spanish
 - [About and FAQ](https://justtheconstitution.org/en/info/): background, sources, privacy, contact
 
+## One page per provision
+
+Each has the full text, citations, the source and the original scan. Add `.md` in place of the final slash for a Markdown copy.
+
+- Preamble: https://justtheconstitution.org/en/preamble/ and https://justtheconstitution.org/es/preambulo/
+- Articles: https://justtheconstitution.org/en/article-1/ and https://justtheconstitution.org/es/articulo-1/ (1 through 7)
+- Amendments: https://justtheconstitution.org/en/amendment-14/ and https://justtheconstitution.org/es/enmienda-14/ (1 through 27)
+- Markdown example: https://justtheconstitution.org/en/amendment-14.md
+
+## Whole document as JSON
+
+Every passage with its ID, label, text, URL, citation and source.
+
+- English: https://justtheconstitution.org/constitution.en.json
+- Spanish: https://justtheconstitution.org/constitution.es.json
+
 ## Sources
 
 - English Articles I–VII and signatures: [U.S. National Archives transcription](https://www.archives.gov/founding-docs/constitution-transcript), with the original 1787 spelling and punctuation
@@ -19,14 +35,14 @@ This is an independent project. It is not a government site, and no government a
 
 ## Link to a passage
 
-Use the same anchors with `/en/` or `/es/`:
+Paragraph anchors are the same in both languages:
 
-- Preamble: https://justtheconstitution.org/en/#preamble
-- Article: https://justtheconstitution.org/en/#article-1 (through `article-7`)
-- Section: https://justtheconstitution.org/en/#a1-s8
-- Clause: https://justtheconstitution.org/en/#a1-s8-c3 (Article I, Section 8, Clause 3)
+- Section: https://justtheconstitution.org/en/article-1/#a1-s8
+- Clause: https://justtheconstitution.org/en/article-1/#a1-s8-c3 (Article I, Section 8, Clause 3)
+- Amendment section: https://justtheconstitution.org/en/amendment-14/#am-14-s1
 - Signatures: https://justtheconstitution.org/en/#signatures
-- Amendment: https://justtheconstitution.org/en/#am-14 (`am-1` through `am-27`)
+
+The same anchors work in the full reader, e.g. https://justtheconstitution.org/en/#a1-s8-c3
 
 ## Cite a passage
 

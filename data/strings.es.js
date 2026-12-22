@@ -343,6 +343,22 @@ module.exports = {
   "lang.button_title":        "Idioma (Shift+L)",
 
   // ── Schema.org ──
+  // ── Páginas de cada disposición (_scripts/provisions.js) ──
+  "prov.full":                "Leer en la Constitución completa",
+  "prov.cite":                "Citar",
+  "prov.source":              "Fuente",
+  "prov.scan":                "Documento original",
+  "prov.prev":                "Anterior",
+  "prov.next":                "Siguiente",
+  "prov.title":               "{name}: texto completo | Solo la Constitución",
+  "prov.amendment_name":      "Enmienda {n}",
+  "prov.desc_preamble":       "Texto completo del Preámbulo de la Constitución de EE. UU. Con citas y la imagen de los Archivos Nacionales.",
+  "prov.desc_article":        "Texto completo del {name} de la Constitución de EE. UU. ({subtitle}). Con citas y la imagen de los Archivos Nacionales.",
+  "prov.desc_amendment":      "Texto completo de la {name} de la Constitución de EE. UU. ({subtitle}), ratificada en {year}. Con citas y la imagen de los Archivos Nacionales.",
+  "prov.slug_preamble":       "preambulo",
+  "prov.slug_article":        "articulo-",
+  "prov.slug_amendment":      "enmienda-",
+
   "schema.name":              "Constitución de los Estados Unidos",
 
   // ── Sufijos ordinales (para etiquetas de imágenes de enmiendas) ──

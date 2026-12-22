@@ -65,3 +65,9 @@ To add UI copy:
 
 `build.js` validates that the Spanish document data matches the English
 structure (article/amendment counts) and fails the build on mismatch.
+
+## Provision pages
+
+Styles are under `.provision`. Links there are underlined. Links from the reader to
+a provision page (an article's subtitle, "Amendment XIV") stay quiet and underline
+on hover or focus.

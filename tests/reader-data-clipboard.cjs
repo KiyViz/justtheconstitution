@@ -9,7 +9,7 @@ const source = file => fs.readFileSync(path.join(root, file), 'utf8');
   for (const locale of ['en', 'es']) {
     const ctx = { window: {}, document: { documentElement: { dataset: { currentLocale: locale }, lang: locale } } };
     vm.createContext(ctx);
-    for (const file of [`data/constitution${locale === 'es' ? '.es' : ''}.js`, `${locale}/strings.min.js`, 'reader.js']) vm.runInContext(source(file), ctx);
+    for (const file of [`data/constitution${locale === 'es' ? '.es' : ''}.js`, `${locale}/strings.min.js`, 'citations.js', 'reader.js']) vm.runInContext(source(file), ctx);
     const markdown = ctx.window.JTC.buildMarkdown();
     const C = ctx.window.CONSTITUTION;
     const paragraphs = [C.preamble.text, ...C.articles.flatMap(a => a.sections.flatMap(s => s.paragraphs)), ...C.amendments.flatMap(a => a.paragraphs)];

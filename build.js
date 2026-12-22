@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const vm = require('vm');
+const { listPages, buildProvisions } = require('./_scripts/provisions.js');
 
 let esbuild;
 try {
@@ -101,7 +102,9 @@ function validateLocaleData(en, locale, localeName) {
 }
 
 // ── Content rendering ──
-function renderContent(C, S, locale) {
+// pages: provision pages from listPages(), in document order.
+function renderContent(C, S, locale, pages) {
+  const pageOf = Object.fromEntries(pages.map(p => [p.id, p.path]));
   const L = [];
   const ind = '      ';
 
@@ -133,7 +136,7 @@ function renderContent(C, S, locale) {
     L.push(`${ind}  <div class="section-drop">`);
     L.push(`${ind}    <div class="article-head">`);
     L.push(`${ind}      <h2>${esc(a.label)}</h2>`);
-    if (a.subtitle) L.push(`${ind}      <div class="article-sub">${esc(a.subtitle)}</div>`);
+    if (a.subtitle) L.push(`${ind}      <div class="article-sub"><a href="${esc(pageOf[a.id])}">${esc(a.subtitle)}</a></div>`);
     L.push(`${ind}    </div>`);
     L.push(`${ind}  </div>`);
 
@@ -200,7 +203,7 @@ function renderContent(C, S, locale) {
   C.amendments.forEach(am => {
     L.push(`${ind}<section id="${esc(am.id)}" class="anchor amendment" data-chapter="amendments" data-amnum="${esc(am.num)}">`);
     L.push(`${ind}  <div class="amendment__meta">`);
-    L.push(`${ind}    <span class="amendment__num">${esc(S["prefix.amendment"])} ${esc(am.num)}</span>`);
+    L.push(`${ind}    <a class="amendment__num" href="${esc(pageOf[am.id])}">${esc(S["prefix.amendment"])} ${esc(am.num)}</a>`);
     L.push(`${ind}    <span class="amendment__year">${esc(S["prefix.ratified"])} ${esc(am.year)}</span>`);
     L.push(`${ind}  </div>`);
     L.push(`${ind}  <h3>${esc(am.label)}</h3>`);
@@ -363,7 +366,8 @@ const CLIENT_KEYS = [
   'ordinal.st', 'ordinal.nd', 'ordinal.rd', 'ordinal.th',
   'share.copy_link', 'btn.reader_label', 'btn.mode_label',
   'passage.copy', 'passage.cite', 'passage.aria', 'passage.close',
-  'resume.notice', 'resume.top'
+  'resume.notice', 'resume.top',
+  'prov.slug_preamble', 'prov.slug_article', 'prov.slug_amendment'
 ];
 
 function buildRuntimeStrings(S) {
@@ -454,23 +458,20 @@ function localesMetaJson() {
 }
 
 // ── Sitemap ──
-function renderLocaleSitemap(C, locale) {
-  const base = `${SITE_URL}${locale}/`;
+// Each entry maps a locale to the URL of the same page in that locale.
+function renderLocaleSitemap(site, locale) {
+  const same = suffix => Object.fromEntries(Object.keys(site).map(l => [l, `${SITE_URL}${l}/${suffix}`]));
+  const entries = [same(''), same('info/'), ...site[locale].pages.map((_, i) =>
+    Object.fromEntries(Object.entries(site).map(([l, s]) => [l, s.pages[i].url])))];
   // No lastmod: a build timestamp is not a content modification date.
-  const hreflangs = Object.keys(LOCALES).map(l =>
-    `      <xhtml:link rel="alternate" hreflang="${l}" href="${SITE_URL}${l}/"/>`
-  ).join('\n');
-  const defaultHreflang = `      <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}en/"/>`;
-
-  const infoHreflangs = Object.keys(LOCALES).map(l =>
-    `      <xhtml:link rel="alternate" hreflang="${l}" href="${SITE_URL}${l}/info/"/>`
-  ).join('\n');
-  const infoDefaultHreflang = `      <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}en/info/"/>`;
-
-  const urls = [
-    `  <url>\n    <loc>${base}</loc>\n${hreflangs}\n${defaultHreflang}\n  </url>`,
-    `  <url>\n    <loc>${base}info/</loc>\n${infoHreflangs}\n${infoDefaultHreflang}\n  </url>`
-  ].join('\n');
+  const alt = (lang, href) => `      <xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`;
+  const urls = entries.map(urlsByLocale => [
+    '  <url>',
+    `    <loc>${urlsByLocale[locale]}</loc>`,
+    ...Object.entries(urlsByLocale).map(([l, url]) => alt(l, url)),
+    alt('x-default', urlsByLocale.en),
+    '  </url>'
+  ].join('\n')).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
@@ -524,6 +525,12 @@ function main() {
   const localesMeta = localesMetaJson();
   const enData = loadConstitution(LOCALES.en.data);
 
+  const site = {};
+  for (const [locale, config] of Object.entries(LOCALES)) {
+    const S = loadStrings(config.strings);
+    site[locale] = { S, pages: listPages(loadConstitution(config.data), S, locale, SITE_URL) };
+  }
+
   for (const [locale, config] of Object.entries(LOCALES)) {
     console.log(`\n── Building locale: ${locale} (${config.nativeName}) ──`);
 
@@ -537,7 +544,7 @@ function main() {
     }
 
     // Render content HTML
-    const content = renderContent(C, S, locale);
+    const content = renderContent(C, S, locale, site[locale].pages);
 
     // Start from template
     let html = template;
@@ -596,7 +603,7 @@ function main() {
     console.log(`  wrote ${locale}/strings.min.js (${Buffer.byteLength(stringsJs, 'utf8')} bytes)`);
 
     // Write sitemap
-    const sitemap = renderLocaleSitemap(C, locale);
+    const sitemap = renderLocaleSitemap(site, locale);
     const sitemapPath = path.join(outDir, 'sitemap.xml');
     fs.writeFileSync(sitemapPath, sitemap);
     console.log(`  wrote ${locale}/sitemap.xml (${(sitemap.match(/<url>/g) || []).length} urls)`);
@@ -678,6 +685,8 @@ function main() {
     fs.writeFileSync(path.join(outDir, 'index.html'), html);
     console.log(`  wrote ${locale}/info/index.html`);
   }
+
+  buildProvisions(site, { esc, assets, faviconHash: subFaviconHash, siteUrl: SITE_URL, injectStrings: injectTemplateStrings });
 
   // 404 page — root, language-neutral (theme.js handles locale detection)
   const fourOhFourTemplate = fs.readFileSync(path.join(ROOT, 'templates', '404.template.html'), 'utf8');

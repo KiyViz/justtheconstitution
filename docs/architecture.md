@@ -17,13 +17,14 @@ Referenced from `CLAUDE.md`. Read this before any build or file-structure work.
 | File / dir | What it is |
 |---|---|
 | `index.template.html` | Main page shell. Contains `<!-- BUILD:* -->` markers and `<!-- S:key -->` string placeholders. |
-| `templates/*.template.html` | Subpage shells: `404`, `info`. |
+| `templates/*.template.html` | Subpage shells: `404`, `info`, `provision`. |
 | `styles.css` | All CSS. Single file. |
 | `*.js` (repo root) | JS modules — see map below. |
 | `data/constitution.js` | English document text. Edit with care. |
 | `data/constitution.es.js` | Spanish document text. |
 | `data/strings.en.js`, `data/strings.es.js` | UI string tables that resolve `<!-- S:key -->`. |
-| `build.js`, `_scripts/extract-fonts.js` | Build tooling. |
+| `build.js`, `_scripts/provisions.js` | The build. `provisions.js` writes the provision pages. |
+| `_scripts/extract-fonts.js`, `_scripts/render-og.js` | One-off tools, run by hand. |
 | `worker.js` | Cloudflare Worker entry — see below. Bundled by wrangler, untouched by `build.js`. |
 | `_headers`, `_redirects`, `wrangler.jsonc`, `.assetsignore` | Cloudflare config. |
 | `fonts/*.woff2`, `images/*`, `assets/*` | Static assets. |
@@ -35,6 +36,8 @@ Referenced from `CLAUDE.md`. Read this before any build or file-structure work.
 - `index.html` (a copy of `en/index.html`, the root fallback)
 - `en/index.html`, `es/index.html`
 - `en/info/index.html`, `es/info/index.html`
+- `{en,es}/<provision>/index.html` and `{en,es}/<provision>.md` — 35 per language
+- `constitution.en.json`, `constitution.es.json` — every passage, for machines
 - `404.html`
 - `reader.bundle.min.js` (every reader module, joined in load order),
   `theme.min.js` (subpages), `styles.min.css`
@@ -76,8 +79,30 @@ Regression checks: `npm test` (build, output and contact tests) and
 runs both on every pull request and on pushes to `main`. The browser reader restores stable
 passage IDs through guarded local storage; explicit links take precedence.
 Locale runtime scripts use content-versioned URLs with conservative revalidation.
-Sitemaps list two pages per locale (reader and info). Sitemaps and schema do not
+Sitemaps list 37 pages per locale (reader, info and 35 provision pages). Sitemaps and schema do not
 stamp builds as content changes.
+
+## Provision pages
+
+The preamble, each article and each amendment has its own page, e.g.
+`/en/amendment-14/` and `/es/enmienda-14/`. `_scripts/provisions.js` builds them
+from `data/` and `templates/provision.template.html`, plus a Markdown copy beside
+each page and one JSON file per language. It runs `citations.js` and `images.js`
+in Node, so citations, links and scans match the reader's.
+
+- **Links.** `urlFor()` in `citations.js` is the only place that builds a passage
+  URL. Copied and shared links go to the provision page; signatures stay in the
+  reader. Old reader links such as `/en/#am-14` still work. Slugs come from the
+  `prov.slug_*` strings.
+- **Language button.** Slugs differ, so each page names its match in
+  `data-alt-href`; `theme.js` falls back to swapping `/en` and `/es`.
+- **Search engines.** `_headers` sends `noindex` for `.md` and `.json`, so only the
+  HTML page ranks.
+- **Preview images.** A page uses `assets/og/{locale}/<slug>.png` if it exists,
+  otherwise `og-image.png`. Redraw them with `node _scripts/render-og.js` after
+  changing a name, the opening words or the Civic colors, then commit the files.
+- `tests/provision-pages.cjs` compares every page, Markdown and JSON passage with
+  the source data and follows every internal link.
 
 ## JS module map
 
@@ -98,9 +123,9 @@ bundle. `app.js` is the orchestrator. By area:
 | `search.js` | In-page search (`/`): "Go to" places from `aliases.js`, then text matches. Ctrl/Cmd+F stays with the browser. |
 | `share.js` | Builds what each share target receives. |
 | `reader.js` | Reader mode. |
-| `images.js` | Parchment image pane. |
+| `images.js` | Parchment image pane and the scan list. Also run by the build. |
 | `lang.js` | Locale switching. |
-| `citations.js` | Citation engine. |
+| `citations.js` | Citation engine, passage URLs, and `JTC.sources` (what each copy point cites). Also run by the build. |
 
 ## The Worker (`worker.js`)
 

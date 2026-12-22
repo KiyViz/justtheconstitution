@@ -66,14 +66,19 @@
     if (n < 11) return;
     const ordinal = fileOrdinal(n);
     const total = AMENDMENT_PAGE_COUNT[n] || 1;
+    const pages = Array.from({ length: total }, (_, i) => `/images/${ordinal}_Amendment_Pg${i + 1}of${total}_AC.webp`);
     PAGE_IMAGES[am.id] = {
       title: am.label,
       tag: JTC.t("prefix.amendment").toUpperCase() + " " + am.num,
       caption: `${JTC.t("prefix.ratified")} ${am.year} — ${am.subtitle}`,
-      local: `/images/${ordinal}_Amendment_Pg1of${total}_AC.webp`,
+      local: pages[0],
+      pages,
       download: "https://www.archives.gov/founding-docs/downloads"
     };
   });
+
+  // Also read by _scripts/provisions.js at build time.
+  JTC.PAGE_IMAGES = PAGE_IMAGES;
 
   // Linear order for manual prev/next cycling through the parchments.
   const PAGE_ORDER = [1, 2, 3, 4, "bor", ...C.amendments

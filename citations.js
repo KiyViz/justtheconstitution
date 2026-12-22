@@ -57,14 +57,84 @@
     return (v && v !== key) ? v : fallback;
   }
 
+  // ── Source-object builders ──
+  // Each in-document copy point is described by a structured `source` object
+  // (the full shape is at the top of this file). The citation engine maps that
+  // shape to format-specific output (plain / Bluebook / MLA / Chicago /
+  // Markdown / BibTeX). hasMultipleSections / hasMultipleClauses drive the
+  // legally-accurate Bluebook granularity rule (skip § for single-section
+  // articles, skip cl. for single-paragraph sections).
+  function articleNum(a)  { return parseInt(a.id.split('-')[1], 10);  }
+  function sectionNum(s)  { const m = /-s(\d+)$/.exec(s.id); return m ? parseInt(m[1], 10) : 1; }
+  function amendmentNum(am) { return parseInt(am.id.split('-')[1], 10); }
+
+  function preambleSrc()       { return { kind: "preamble",   anchor: "preamble",   label: JTC.t("section.preamble") }; }
+  function signaturesSrc()     { return { kind: "signatures", anchor: "signatures", label: JTC.t("section.signatures") }; }
+  function articleSrc(a)       { return { kind: "article",    art: articleNum(a), anchor: a.id, label: a.label }; }
+  function sectionSrc(a, s) {
+    return {
+      kind: "section",
+      art: articleNum(a),
+      sec: sectionNum(s),
+      hasMultipleSections: a.sections.length > 1,
+      anchor: s.id,
+      label: a.label + (s.label ? ", " + s.label : "")
+    };
+  }
+  function paragraphSrc(a, s, paraIdx) {
+    return {
+      kind: "clause",
+      art: articleNum(a),
+      sec: sectionNum(s),
+      cl: paraIdx + 1,
+      hasMultipleSections: a.sections.length > 1,
+      hasMultipleClauses: s.paragraphs.length > 1,
+      anchor: `${s.id}-c${paraIdx + 1}`,
+      label: `${a.label}${s.label ? ", " + s.label : ""}, ${JTC.t("prefix.paragraph")} ${paraIdx + 1}`
+    };
+  }
+  function amendmentSrc(am) {
+    return {
+      kind: "amendment",
+      am: amendmentNum(am),
+      totalParas: am.paragraphs.length,
+      anchor: am.id,
+      label: `${JTC.t("prefix.amendment")} ${am.num}`
+    };
+  }
+  function amendmentParaSrc(am, paraIdx) {
+    return {
+      kind: "amendment-section",
+      am: amendmentNum(am),
+      para: paraIdx + 1,
+      totalParas: am.paragraphs.length,
+      anchor: `${am.id}-s${paraIdx + 1}`,
+      // Most amendments are one unnumbered paragraph; only the rest have sections.
+      label: `${JTC.t("prefix.amendment")} ${am.num}`
+        + (am.paragraphs.length > 1 ? `, ${JTC.t("prefix.section")} ${paraIdx + 1}` : "")
+    };
+  }
+
   // ── URL builder ──
+  // Passages link to their own page, e.g. /en/article-1/#a1-s8-c3. Signatures
+  // have no page of their own and stay in the reader.
+  function slugFor(source) {
+    if (source.kind === "preamble") return tk("prov.slug_preamble", "preamble");
+    if (source.am) return tk("prov.slug_amendment", "amendment-") + source.am;
+    if (source.art) return tk("prov.slug_article", "article-") + source.art;
+    return "";
+  }
   function urlFor(source, opts) {
     const base = (opts && opts.url) || JTC.SITE_URL || "";
     const locale = (opts && opts.locale) || "en";
     const anchor = source.anchor || "";
     if (!base) return anchor ? `#${anchor}` : "";
-    return anchor ? `${base.replace(/\/$/, "")}/${locale}/#${anchor}`
-                  : `${base.replace(/\/$/, "")}/${locale}/`;
+    const home = `${base.replace(/\/$/, "")}/${locale}/`;
+    const slug = slugFor(source);
+    if (!slug) return anchor ? `${home}#${anchor}` : home;
+    // The page itself is the whole provision; only a part of it needs an anchor.
+    const part = ["section", "clause"].includes(source.kind) || (source.kind === "amendment-section" && source.totalParas > 1);
+    return `${home}${slug}/${part ? `#${anchor}` : ""}`;
   }
 
   // ── BibTeX helpers ──
@@ -265,8 +335,15 @@
     // Helpers exposed for testing / future use.
     _arabicToRoman: arabicToRoman,
     _bluebookCite:  bluebookCite,
+    _mlaCite:       mlaCite,
+    _chicagoCite:   chicagoCite,
     _bibKey:        bibKey,
     _urlFor:        urlFor
+  };
+
+  JTC.sources = {
+    preamble: preambleSrc, signatures: signaturesSrc, article: articleSrc, section: sectionSrc,
+    paragraph: paragraphSrc, amendment: amendmentSrc, amendmentParagraph: amendmentParaSrc
   };
 
   // Format dispatcher — picks the right function from copyMode.

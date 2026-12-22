@@ -59,7 +59,8 @@ Commerce Clause output remains `U.S. Const. art. I, § 8, cl. 3`.
 
 ## Modification metadata
 
-Sitemaps contain the two canonical pages per locale. Passage fragments stay
+Sitemaps contain the canonical pages per locale: the reader, the info page and
+one page per provision. Passage fragments stay
 available for readers but are not separate sitemap URLs. Optional `lastmod` and
 `dateModified` are omitted because a build date does not establish a content
 change. The original publication date remains 1787-09-17.

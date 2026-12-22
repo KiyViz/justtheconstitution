@@ -348,6 +348,22 @@ module.exports = {
   "lang.button_title":        "Language (Shift+L)",
 
   // ── Schema.org ──
+  // ── Provision pages (_scripts/provisions.js) ──
+  "prov.full":                "Read it in the full Constitution",
+  "prov.cite":                "Cite",
+  "prov.source":              "Source",
+  "prov.scan":                "Original document",
+  "prov.prev":                "Previous",
+  "prov.next":                "Next",
+  "prov.title":               "{name}: Full Text | Just the Constitution",
+  "prov.amendment_name":      "{n} Amendment",
+  "prov.desc_preamble":       "Full text of the Preamble to the U.S. Constitution. With citations and the National Archives scan.",
+  "prov.desc_article":        "Full text of {name} of the U.S. Constitution ({subtitle}). With citations and the National Archives scan.",
+  "prov.desc_amendment":      "Full text of the {name} to the U.S. Constitution ({subtitle}), ratified {year}. With citations and the National Archives scan.",
+  "prov.slug_preamble":       "preamble",
+  "prov.slug_article":        "article-",
+  "prov.slug_amendment":      "amendment-",
+
   "schema.name":              "Constitution of the United States",
 
   // ── Ordinal suffixes (for amendment image labels) ──
