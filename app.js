@@ -1,5 +1,5 @@
 /* ===== justtheconstitution — app =====
-   Thin orchestrator. Renders everything in the right order, wires up the
+   Thin orchestrator. Sets everything up in the right order, wires up the
    header-bar buttons and scroll handler, then delegates. All behavior lives
    in the other JTC modules.
    Depends on: every other JTC module having loaded first. */
@@ -8,7 +8,7 @@
   // Capture before rendering, observers, or browser scroll restoration run.
   const incomingHash = location.hash;
   const {
-    renderText, renderToc, renderProgress, renderTweaks,
+    hydrateText, renderToc, renderProgress, renderTweaks,
     updateProgress, updateActive, applyTweaks, initHashSync,
     initImagePane, initLightbox,
     openDrawer, closeDrawer, initShare,
@@ -17,7 +17,7 @@
   } = JTC;
 
   function init() {
-    renderText();
+    hydrateText();
     document.querySelectorAll(".toc.toc--inline").forEach(t => renderToc(t));
     renderProgress();
     renderTweaks();
