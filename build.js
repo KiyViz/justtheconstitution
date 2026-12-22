@@ -447,15 +447,9 @@ function renderLocaleSitemap(C, locale) {
   ).join('\n');
   const infoDefaultHreflang = `      <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}en/info/"/>`;
 
-  const eduHreflangs = Object.keys(LOCALES).map(l =>
-    `      <xhtml:link rel="alternate" hreflang="${l}" href="${SITE_URL}${l}/for-educators/"/>`
-  ).join('\n');
-  const eduDefaultHreflang = `      <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}en/for-educators/"/>`;
-
   const urls = [
     `  <url>\n    <loc>${base}</loc>\n${hreflangs}\n${defaultHreflang}\n  </url>`,
-    `  <url>\n    <loc>${base}info/</loc>\n${infoHreflangs}\n${infoDefaultHreflang}\n  </url>`,
-    `  <url>\n    <loc>${base}for-educators/</loc>\n${eduHreflangs}\n${eduDefaultHreflang}\n  </url>`
+    `  <url>\n    <loc>${base}info/</loc>\n${infoHreflangs}\n${infoDefaultHreflang}\n  </url>`
   ].join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -671,71 +665,6 @@ function main() {
     console.log(`  wrote ${locale}/info/index.html`);
   }
 
-  // Educators page — per-locale
-  const educatorsTemplate = fs.readFileSync(path.join(ROOT, 'templates', 'educators.template.html'), 'utf8');
-  for (const [locale, config] of Object.entries(LOCALES)) {
-    const S = loadStrings(config.strings);
-    let html = educatorsTemplate;
-
-    html = html.replace('lang="en"', `lang="${locale}"`);
-    html = html.replace('href="styles.css"', `href="../../styles.css?v=${subCssHash}"`);
-    html = html.replace('href="assets/favicon-we.svg"', `href="../../assets/favicon-we.svg?v=${subFaviconHash}"`);
-
-    const eduUrl = `${SITE_URL}${locale}/for-educators/`;
-    const hreflangs = Object.keys(LOCALES).map(l =>
-      `  <link rel="alternate" hreflang="${l}" href="${SITE_URL}${l}/for-educators/" />`
-    ).join('\n');
-    // LearningResource structured data — tells educator-facing search
-    // surfaces (Google Classroom, AI search) that this is a teacher resource.
-    const learningResource = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'LearningResource',
-      name: S['educators.title'] || 'For Educators — Just the Constitution',
-      description: S['educators.meta_description'] || 'A free, ad-free reading platform for the U.S. Constitution, built for the classroom.',
-      url: eduUrl,
-      inLanguage: locale,
-      isAccessibleForFree: true,
-      learningResourceType: 'Reference',
-      educationalUse: ['Constitution Day teaching', 'Civics instruction', 'Primary source analysis'],
-      educationalLevel: ['high school', 'undergraduate', 'middle school'],
-      audience: { '@type': 'EducationalAudience', educationalRole: 'teacher' },
-      teaches: 'United States Constitution and Bill of Rights',
-      provider: {
-        '@type': 'Organization',
-        name: 'justtheconstitution.org',
-        url: SITE_URL
-      },
-      isPartOf: {
-        '@type': 'WebSite',
-        name: 'justtheconstitution.org',
-        url: SITE_URL
-      }
-    });
-    const headExtras = [
-      `  <link rel="canonical" href="${eduUrl}" />`,
-      hreflangs,
-      `  <link rel="alternate" hreflang="x-default" href="${SITE_URL}en/for-educators/" />`,
-      `  <script type="application/ld+json">${learningResource}</script>`
-    ].join('\n');
-    if (html.includes(HEAD_MARK_START)) {
-      html = html.replace(
-        new RegExp(`${HEAD_MARK_START}[\\s\\S]*?${HEAD_MARK_END}`),
-        headExtras
-      );
-    }
-
-    html = injectTemplateStrings(html, S);
-    html = html.replace(SCRIPTS_MARKER, `  <script defer src="../../theme.js?v=${themeHash}"></script>`);
-
-    // Analytics beacon (or auditable fallback comment)
-    html = html.replace(ANALYTICS_MARKER, renderAnalyticsBeacon());
-
-    const outDir = path.join(ROOT, locale, 'for-educators');
-    fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(path.join(outDir, 'index.html'), html);
-    console.log(`  wrote ${locale}/for-educators/index.html`);
-  }
-
   // 404 page — root, language-neutral (theme.js handles locale detection)
   const fourOhFourTemplate = fs.readFileSync(path.join(ROOT, 'templates', '404.template.html'), 'utf8');
   let fourOhFour = fourOhFourTemplate;
@@ -810,7 +739,6 @@ function main() {
       path.join(ROOT, 'index.html'),
       ...Object.keys(LOCALES).map(l => path.join(ROOT, l, 'index.html')),
       ...Object.keys(LOCALES).map(l => path.join(ROOT, l, 'info', 'index.html')),
-      ...Object.keys(LOCALES).map(l => path.join(ROOT, l, 'for-educators', 'index.html')),
       path.join(ROOT, '404.html')
     ];
     for (const htmlFile of htmlFiles) {

@@ -13,13 +13,10 @@ function load(locale) {
 }
 for (const locale of ['en', 'es']) {
   const html = read(`${locale}/index.html`);
-  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
-  const edu = read(`${locale}/for-educators/index.html`);
-  const links = [...edu.matchAll(/href="\.\.\/#([^"]+)"/g)];
-  assert.equal(links.length, 9);
-  for (const [, id] of links) assert.ok(ids.has(id), `${locale} broken educator link ${id}`);
-  assert.ok(html.includes('href="for-educators/"'));
-  assert.equal((read(`${locale}/sitemap.xml`).match(/<url>/g)||[]).length, 3);
+  assert.ok(!fs.existsSync(`${locale}/for-educators`), `${locale} educators page is gone`);
+  assert.doesNotMatch(html, /for-educators/);
+  for (const slash of ['', '/']) assert.match(read('_redirects'), new RegExp(`^/${locale}/for-educators${slash} /${locale}/ 301\\r?$`, 'm'));
+  assert.equal((read(`${locale}/sitemap.xml`).match(/<url>/g)||[]).length, 2);
   assert.doesNotMatch(read(`${locale}/sitemap.xml`), /<lastmod>|<loc>[^<]*#/);
   const runtime = read(`${locale}/strings.min.js`);
   const hash = crypto.createHash('md5').update(runtime).digest('hex').slice(0,8);
@@ -40,19 +37,20 @@ for (const locale of ['en', 'es']) {
   assert.ok(info.includes('Web3Forms'));
 }
 const es = load('es').CONSTITUTION;
-// Spanish text is the National Archives translation, verbatim (typos kept).
+// Spanish text is the National Archives translation, verbatim except the two
+// corrections recorded in docs/text-provenance.md.
 assert.ok(es.preamble.text.startsWith('NOSOTROS, el Pueblo de los Estados Unidos'));
-assert.ok(es.articles[0].sections[7].paragraphs[0].startsWith('El Congreso tendra facultad:'));
-assert.ok(es.amendments[26].paragraphs[0].includes('remuneracisn'));
+assert.ok(es.articles[0].sections[7].paragraphs[0].startsWith('El Congreso tendrá facultad:'));
+assert.equal(es.amendments[26].paragraphs[0], 'Ninguna ley que varíe la remuneración de los servicios de los senadores y representantes tendrá efecto hasta después de que se haya realizado una elección de representantes.');
 assert.doesNotMatch(read('data/constitution.es.js'), /ascertained|nuestros Posteridad|uno tercio/);
 for (const asset of ['styles.min.css', 'theme.min.js', 'assets/favicon-we.svg']) assert.ok(read('404.html').includes(`"/${asset}?v=`));
 assert.doesNotMatch(read('sitemap.xml'), /lastmod/);
-const outputs = ['index.html','404.html','sitemap.xml', ...['en','es'].flatMap(l => [`${l}/index.html`,`${l}/info/index.html`,`${l}/for-educators/index.html`,`${l}/strings.min.js`,`${l}/sitemap.xml`])];
+const outputs = ['index.html','404.html','sitemap.xml', ...['en','es'].flatMap(l => [`${l}/index.html`,`${l}/info/index.html`,`${l}/strings.min.js`,`${l}/sitemap.xml`])];
 const before = outputs.map(read);
 // A different calendar day must not alter sitemaps or any other generated output.
 execFileSync(process.execPath, ['-e', "const D=Date;global.Date=class extends D{constructor(...a){super(...(a.length?a:['2030-01-01T00:00:00Z']))}};require('./build.js')"], {stdio:'pipe'});
 outputs.forEach((p,i) => assert.ok(read(p) === before[i], `${p} changed across build dates`));
-console.log('PASS educator anchors, runtime labels/version, all amendment citation years, NARA Spanish text, 404 assets, cross-date build determinism');
+console.log('PASS educators page removed and redirected, runtime labels/version, all amendment citation years, NARA Spanish text, 404 assets, cross-date build determinism');
 
 function lum(hex) { const c=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4); return c[0]*.2126+c[1]*.7152+c[2]*.0722; }
 const blocks=[...read('styles.css').matchAll(/\[data-mode="(light|dark|oled)"\]\[data-theme="(parchment|modern|civic)"\]\s*\{([^}]+)\}/g)];

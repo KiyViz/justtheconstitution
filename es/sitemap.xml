@@ -13,10 +13,4 @@
       <xhtml:link rel="alternate" hreflang="es" href="https://justtheconstitution.org/es/info/"/>
       <xhtml:link rel="alternate" hreflang="x-default" href="https://justtheconstitution.org/en/info/"/>
   </url>
-  <url>
-    <loc>https://justtheconstitution.org/es/for-educators/</loc>
-      <xhtml:link rel="alternate" hreflang="en" href="https://justtheconstitution.org/en/for-educators/"/>
-      <xhtml:link rel="alternate" hreflang="es" href="https://justtheconstitution.org/es/for-educators/"/>
-      <xhtml:link rel="alternate" hreflang="x-default" href="https://justtheconstitution.org/en/for-educators/"/>
-  </url>
 </urlset>

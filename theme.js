@@ -33,10 +33,10 @@
     try { localStorage.setItem('jtc:tweaks', JSON.stringify(saved)); } catch (e) { /* quota/private */ }
   });
 
-  // Language toggle (info + educators subpages). The main reader wires the globe
-  // button in lang.js via the <html data-locales> attributes, but subpages load
+  // Language toggle (info subpage). The main reader wires the globe
+  // button in lang.js via the <html data-locales> attributes, but the subpage loads
   // only this file — so derive the locale from the path and swap just the leading
-  // /en|/es segment, preserving the rest of the path (/info/, /for-educators/).
+  // /en|/es segment, preserving the rest of the path (/info/).
   const langBtn = document.getElementById('lang-btn');
   if (langBtn) {
     const NAMES = { en: 'English', es: 'Español' };

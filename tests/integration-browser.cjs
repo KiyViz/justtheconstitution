@@ -27,7 +27,7 @@ let browser;
     await context.route(/^https:\/\//,route=>route.abort());
     const page=await context.newPage();
     page.on('pageerror',e=>errors.push(e.message));
-    for (const suffix of ['', 'info/', 'for-educators/']) {
+    for (const suffix of ['', 'info/']) {
       await page.goto(`${base}/${locale}/${suffix}`);
       await page.evaluate(()=>document.fonts.ready);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), `${locale}/${suffix} overflows at ${width}`);
@@ -50,7 +50,7 @@ let browser;
         assert.ok(await page.locator(`[aria-label="${locale==='en'?'Download Markdown transcript':'Descargar transcripción en Markdown'}"]`).count());
       }
     }
-    console.log(`PASS ${locale} ${width}: reader/info/educator reflow and header access`);
+    console.log(`PASS ${locale} ${width}: reader/info reflow and header access`);
     await context.close();
   }
   for (const locale of ['en','es']) {
