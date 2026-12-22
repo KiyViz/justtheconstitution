@@ -46,8 +46,7 @@ script:
 - The build validates EN/ES structural parity (same articles, sections, and
   paragraphs) and injects meta tags, JSON-LD, sitemaps, and cache-busting
   hashes.
-- Generated HTML, sitemaps, and locale runtime strings are committed alongside
-  source. Other minified assets are ignored and rebuilt for deployment.
+- Generated files are gitignored and built again on every deploy.
   **Edit source, not generated files** — the next build overwrites them.
 
 ```

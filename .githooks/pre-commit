@@ -1,10 +1,8 @@
 #!/bin/sh
 # justtheconstitution — pre-commit safety net
 #
-# Regenerates index.html + sitemap.xml from data/constitution.js and
-# index.template.html so you can't accidentally commit a stale bundle.
-# build.js is idempotent (~200 ms) — running it on every commit is cheap,
-# and if nothing changed the `git add` below is a no-op.
+# Runs the build so a commit cannot contain source that fails to build.
+# The output is gitignored; Cloudflare builds it again on deploy.
 #
 # Enable in a fresh clone with:
 #     git config core.hooksPath .githooks
@@ -31,7 +29,3 @@ if ! node build.js >/dev/null 2>&1; then
   exit 1
 fi
 echo "ok"
-
-# Stage the generated artefacts so they're part of this commit. No-op when
-# nothing regenerated (git add on an unchanged file doesn't dirty anything).
-git add index.html sitemap.xml 2>/dev/null || true

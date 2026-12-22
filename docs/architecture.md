@@ -30,15 +30,15 @@ Referenced from `CLAUDE.md`. Read this before any build or file-structure work.
 
 ### Generated — never hand-edit
 
-`build.js` writes all of these:
+`build.js` writes all of these. All are gitignored except `robots.txt`:
 
 - `index.html` (a copy of `en/index.html`, the root fallback)
 - `en/index.html`, `es/index.html`
 - `en/info/index.html`, `es/info/index.html`
 - `404.html`
-- `*.min.js` (every JS module), `styles.min.css` — ignored deploy artifacts
+- `*.min.js` (every JS module), `styles.min.css`
 - `data/constitution.min.js`, `data/constitution.es.min.js`
-- `en/strings.min.js`, `es/strings.min.js` — tracked runtime string tables
+- `en/strings.min.js`, `es/strings.min.js` — runtime string tables
 - `sitemap.xml`, `en/sitemap.xml`, `es/sitemap.xml`, `robots.txt`
 
 When a task says "change X on the page," find X in `index.template.html` /
@@ -65,10 +65,8 @@ once per clone:
 git config core.hooksPath .githooks
 ```
 
-The hook only `git add`s `index.html` + `sitemap.xml`. **All other generated
-files (`en/`, `es/`, `404.html`) must be staged manually.** After a
-CSS/JS/template change, run `node build.js` and `git add` every modified
-tracked output yourself. Do not force-add ignored minified assets.
+The hook only checks that the build succeeds. It stages nothing: generated files
+are gitignored, and Cloudflare builds them on deploy. Do not force-add them.
 
 Regression checks: `npm test` (build, output and contact tests) and
 `npm run test:browser` (Playwright reader checks). `.github/workflows/test.yml`
