@@ -17,6 +17,7 @@ gh pr list --state merged --limit 200 --json number,title,mergedAt \
 
 ---
 
+- **#63** (2026-12-22) — Foundations: CI, smaller downloads, no tracked build output
 - **#62** (2026-12-22) — Correct Spanish accents, remove For Educators, trim stale copy
 - **#61** (2026-11-25) — Use a standard share arrow for the share icon
 - **#60** (2026-10-21) — October review fix
