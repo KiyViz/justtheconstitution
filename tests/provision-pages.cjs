@@ -112,5 +112,6 @@ for (const locale of ['en', 'es']) for (const url of [`/constitution.${locale}.j
   const headers = headersFor(url);
   assert.deepEqual(headers.filter(h => /^Cache-Control/.test(h)), ['Cache-Control: public, max-age=3600, must-revalidate'], url);
   assert.equal(headers.includes('X-Robots-Tag: noindex'), !url.endsWith('/'), url);
+  assert.equal(headers.includes('Content-Type: text/markdown; charset=utf-8'), url.endsWith('.md'), url);
 }
 console.log(`PASS 35 provision pages per language: text, Markdown, JSON, head, sitemap, scans, ${checked} internal links, hosting rules`);

@@ -60,11 +60,14 @@
   Cache-Control: public, max-age=3600, must-revalidate
 
 # Machine-readable copies: crawlable, but only the HTML page should rank.
+# Without a charset, browsers misread the accents in Markdown.
 /en/*.md
+  Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=3600, must-revalidate
   X-Robots-Tag: noindex
 
 /es/*.md
+  Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=3600, must-revalidate
   X-Robots-Tag: noindex
 
