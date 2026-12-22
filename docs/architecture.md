@@ -71,7 +71,8 @@ CSS/JS/template change, run `node build.js` and `git add` every modified
 tracked output yourself. Do not force-add ignored minified assets.
 
 Regression checks: `npm test` (build, output and contact tests) and
-`npm run test:browser` (Playwright reader checks). The browser reader restores stable
+`npm run test:browser` (Playwright reader checks). `.github/workflows/test.yml`
+runs both on every pull request and on pushes to `main`. The browser reader restores stable
 passage IDs through guarded local storage; explicit links take precedence.
 Locale runtime scripts use content-versioned URLs with conservative revalidation.
 Sitemaps list two pages per locale (reader and info). Sitemaps and schema do not

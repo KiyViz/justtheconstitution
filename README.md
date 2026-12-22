@@ -79,7 +79,8 @@ Markdown/clipboard checks, and 43 isolated contact tests with mocked upstreams.
 `npm run test:browser` additionally uses an externally installed Playwright
 and Edge (`JTC_BROWSER=chrome` selects Chrome). Set `NODE_PATH` to the directory
 containing Playwright if it is not on the usual module path. The browser checks
-serve local files and submit no real contact messages.
+serve local files and submit no real contact messages. GitHub Actions runs both
+suites on every pull request and on pushes to `main`.
 
 See the
 [required production HTTPS/Turnstile configuration](docs/security-delivery-implementation.md).
