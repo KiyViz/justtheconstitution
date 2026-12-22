@@ -29,20 +29,6 @@ const MARKER = '<!-- BUILD:CONTENT -->';
 const SCRIPTS_MARKER = '<!-- BUILD:SCRIPTS -->';
 const HEAD_MARK_START = '<!-- BUILD:HEAD-START -->';
 const HEAD_MARK_END = '<!-- BUILD:HEAD-END -->';
-const ANALYTICS_MARKER = '<!-- BUILD:ANALYTICS -->';
-
-// Cloudflare Web Analytics beacon. Cookie-free, no PII, fires once per page
-// load. Token is supplied via the CF_BEACON_TOKEN env var so it can be set in
-// Cloudflare Pages → Settings → Environment Variables without committing to
-// the repo. Locally / on forks without a token, render a visible HTML comment
-// instead of an inert script so the privacy posture stays auditable.
-function renderAnalyticsBeacon() {
-  const token = process.env.CF_BEACON_TOKEN;
-  if (token && /^[a-f0-9]{32}$/i.test(token)) {
-    return `  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${token}","spa":false}'></script>`;
-  }
-  return `  <!-- Cloudflare Web Analytics: set CF_BEACON_TOKEN (32-char hex) in Cloudflare Pages → Settings → Environment Variables to enable. See https://developers.cloudflare.com/web-analytics/ -->`;
-}
 
 // ── Locale configuration ──
 const LOCALES = {
@@ -556,9 +542,6 @@ function main() {
       `$1${esc(S['meta.description'])}$2`
     );
 
-    // Cloudflare Web Analytics beacon (or auditable fallback comment)
-    html = html.replace(ANALYTICS_MARKER, renderAnalyticsBeacon());
-
     // Replace script tags
     if (html.includes(SCRIPTS_MARKER)) {
       html = html.replace(SCRIPTS_MARKER, renderScripts(locale, config));
@@ -659,9 +642,6 @@ function main() {
     // Script tag
     html = html.replace(SCRIPTS_MARKER, `  <script defer src="../../theme.js?v=${themeHash}"></script>`);
 
-    // Analytics beacon (or auditable fallback comment)
-    html = html.replace(ANALYTICS_MARKER, renderAnalyticsBeacon());
-
     const outDir = path.join(ROOT, locale, 'info');
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, 'index.html'), html);
@@ -674,7 +654,6 @@ function main() {
   fourOhFour = fourOhFour.replace('href="styles.css"', `href="/styles.css?v=${subCssHash}"`);
   fourOhFour = fourOhFour.replace('href="assets/favicon-we.svg"', `href="/assets/favicon-we.svg?v=${subFaviconHash}"`);
   fourOhFour = fourOhFour.replace(SCRIPTS_MARKER, `  <script defer src="/theme.js?v=${themeHash}"></script>`);
-  fourOhFour = fourOhFour.replace(ANALYTICS_MARKER, renderAnalyticsBeacon());
   fs.writeFileSync(path.join(ROOT, '404.html'), fourOhFour);
   console.log(`  wrote 404.html`);
 

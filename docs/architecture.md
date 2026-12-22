@@ -170,6 +170,12 @@ the Worker — except paths listed in `.assetsignore` (build inputs,
 - Non-`main` branches → preview URLs (posted as a PR check).
 - Merge to `main` → production.
 
+## Analytics
+
+Cloudflare Web Analytics is switched on in the dashboard and injected at the
+edge, so nothing in this repo loads it. The `cloudflareinsights.com` entries in
+the CSP (`_headers`) must stay.
+
 ## Troubleshooting
 
 **CSP violation on live site after deploy.** Open DevTools Console on the
