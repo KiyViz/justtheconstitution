@@ -130,7 +130,7 @@ for (const locale of ['en', 'es']) test(`${locale} no-JS success and retry page`
   const html = await failure.text();
   assert.ok(html.includes(`<html lang="${locale}">`));
   assert.ok(html.includes(`href="/${locale}/info/#contact"`));
-  assert.ok(html.includes(locale === 'es' ? 'inténtalo de nuevo' : 'try again'));
+  assert.ok(html.includes(locale === 'es' ? 'inténtelo de nuevo' : 'try again'));
 });
 
 test('body limits cover missing and misleading Content-Length', async t => {

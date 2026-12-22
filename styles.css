@@ -1768,6 +1768,7 @@ body {
 .provision__aside { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.5; }
 .provision__aside h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
 .provision__aside p { margin: 0; }
+.provision__aside p + p { margin-top: 8px; color: var(--ink-soft); }
 .provision__cites { margin: 0; }
 .provision__cites > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 4px 0; }
 .provision__cites dt { color: var(--ink-soft); }

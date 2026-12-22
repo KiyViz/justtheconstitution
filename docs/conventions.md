@@ -66,6 +66,9 @@ To add UI copy:
 `build.js` validates that the Spanish document data matches the English
 structure (article/amendment counts) and fails the build on mismatch.
 
+The site's own Spanish addresses the reader as *usted*; a build test checks it. The
+translated constitutional text is never edited, see `docs/text-provenance.md`.
+
 ## Provision pages
 
 Styles are under `.provision`. Links there are underlined. Links from the reader to

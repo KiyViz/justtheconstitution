@@ -78,12 +78,19 @@ for (const locale of ['en', 'es']) {
   for (const locale of ['en', 'es']) for (const am of load(locale).CONSTITUTION.amendments) assert.equal(places(am.label)[0], am.id, am.label);
 }
 const es = load('es').CONSTITUTION;
-// Spanish text is the National Archives translation, verbatim except the two
-// corrections recorded in docs/text-provenance.md.
+// Spanish text is the National Archives translation, errors included. The only
+// repair is Amendment XXVII; see docs/text-provenance.md.
 assert.ok(es.preamble.text.startsWith('NOSOTROS, el Pueblo de los Estados Unidos'));
-assert.ok(es.articles[0].sections[7].paragraphs[0].startsWith('El Congreso tendrá facultad:'));
+assert.ok(es.articles[0].sections[7].paragraphs[0].startsWith('El Congreso tendra facultad:'), 'source error kept');
+assert.ok(es.amendments[13].paragraphs[0].includes('Ningun Estado'), 'source error kept');
 assert.equal(es.amendments[26].paragraphs[0], 'Ninguna ley que varíe la remuneración de los servicios de los senadores y representantes tendrá efecto hasta después de que se haya realizado una elección de representantes.');
 assert.doesNotMatch(read('data/constitution.es.js'), /ascertained|nuestros Posteridad|uno tercio/);
+// The site's own Spanish addresses the reader as usted.
+{
+  const site = [...Object.values(require('../data/strings.es.js')), ...['worker.js', 'templates/404.template.html', 'theme.js'].flatMap(f => read(f).split('\n'))];
+  const informal = /(?<!\p{L})(tú|tus?|te|ti|contigo|puedas|puedes|quieres|tienes|apoya|apóyanos|mira|cuéntanos|selecciona|calificarías|escribe|intenta|inténtalo|vuelve|revisa|llévalo|dejaste|lee|comparte|busca|toca|prueba|elige)(?!\p{L})/iu;
+  assert.deepEqual(site.filter(line => informal.test(line)), []);
+}
 for (const asset of ['styles.min.css', 'theme.min.js', 'assets/favicon-we.svg']) assert.ok(read('404.html').includes(`"/${asset}?v=`));
 assert.doesNotMatch(read('sitemap.xml'), /lastmod/);
 const outputs = ['index.html','404.html','sitemap.xml','styles.min.css','theme.min.js','reader.bundle.min.js', ...['en','es'].flatMap(l => [`${l}/index.html`,`${l}/info/index.html`,`${l}/strings.min.js`,`data/structure.${l}.min.js`,`${l}/sitemap.xml`,`constitution.${l}.json`,

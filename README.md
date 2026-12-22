@@ -70,7 +70,8 @@ Deployed on Cloudflare Workers as static assets.
   [National Archives](https://www.archives.gov/founding-docs/constitution-transcript).
 - Amendments I–XXVII: [National Constitution Center](https://constitutioncenter.org/the-constitution/full-text).
 - Spanish text: the [National Archives translation](https://www.archives.gov/espanol/constitucion),
-  verbatim except two accent corrections. Corrections, gaps and passage
+  verbatim, errors included. Only letters garbled on the Archives' web page
+  (Amendment XXVII) are repaired. Gaps and passage
   handling are documented in
   [Text provenance and review scope](docs/text-provenance.md).
 - Parchment scans: [National Archives downloads](https://www.archives.gov/founding-docs/downloads).
